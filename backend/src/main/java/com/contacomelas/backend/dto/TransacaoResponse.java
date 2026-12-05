@@ -23,9 +23,10 @@ public record TransacaoResponse(
         String numeroContaDestino
 ) {
     public static TransacaoResponse from(Transacao transacao) {
-        String numeroDestino = transacao.getContaDestino() != null
-                ? transacao.getContaDestino().getNumero()
-                : null;
+        String numeroDestino= null;
+            if (transacao.getContaDestino() != null) {
+                numeroDestino = transacao.getContaDestino().getNumero();
+            }
 
         return new TransacaoResponse(
                 transacao.getId(),
