@@ -25,6 +25,9 @@ public class ContaService {
     @Transactional
     public ContaResponse abrirConta(Long clienteId, ContaRequest request) {
         Cliente cliente = clienteService.buscarPorId(clienteId);
+        if (contaRepository.existsByClienteIdAndTipo(clienteId, request.tipo())) {
+            throw new RegraNegocioException("A cliente já possui uma conta deste tipo");
+        }
 
         Conta conta = new Conta();
         conta.setNumero(gerarNumero());
