@@ -1,13 +1,12 @@
 package com.contacomelas.backend.exception;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.http.HttpStatus;
 
 @Slf4j
 @RestControllerAdvice
@@ -43,6 +42,12 @@ public class GlobalExceptionHandler {
     public ErroResponse tratarCredenciaisInvalidas(
             CredenciaisInvalidasException ex) {
         return ErroResponse.de(401, ex.getMessage());
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public ErroResponse tratarAcessoNegado(AccessDeniedException ex) {
+        return ErroResponse.de(403, "Você não tem permissão para acessar este recurso.");
     }
 
     @ExceptionHandler(Exception.class)

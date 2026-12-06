@@ -2,6 +2,7 @@ package com.contacomelas.backend.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import jakarta.annotation.PostConstruct;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
@@ -59,6 +60,13 @@ public class JwtService {
         } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
             return false;
         }
+    }
+
+    @PostConstruct
+    public void verificarChave() {
+        System.out.println("JWT secret configurada: " + (secret != null && !secret.isBlank()));
+        System.out.println("Tamanho da chave decodificada: "
+                + Decoders.BASE64.decode(secret).length);
     }
 
 }
