@@ -38,6 +38,13 @@ public class GlobalExceptionHandler {
         return ErroResponse.de(400, mensagem);
     }
 
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErroResponse tratarCredenciaisInvalidas(
+            CredenciaisInvalidasException ex) {
+        return ErroResponse.de(401, ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErroResponse tratarErroInesperado(Exception ex) {
