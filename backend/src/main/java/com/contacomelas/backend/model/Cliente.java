@@ -27,7 +27,7 @@ public class Cliente {
     @Column(nullable = false)
     private String nome;
 
-    @Pattern(regexp = "\\d{11}, message = O CPF deve ter 11 números")
+    @Pattern(regexp = "\\d{11}", message = "O CPF deve ter 11 números")
     @NotBlank(message = "O cpf é obrigatório")
     @Column(nullable = false, unique = true)
     private String cpf;
