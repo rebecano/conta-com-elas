@@ -11,6 +11,7 @@ import com.contacomelas.backend.repository.ClienteRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -20,6 +21,7 @@ import java.time.Period;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public ClienteResponse cadastrar(ClienteRequest request) {
@@ -39,7 +41,7 @@ public class ClienteService {
         cliente.setNome(request.nome());
         cliente.setCpf(request.cpf());
         cliente.setEmail(request.email());
-        cliente.setSenha(request.senha()); // TODO: criptografar com BCrypt (frente 2)
+        cliente.setSenha(passwordEncoder.encode(request.senha()));
         cliente.setDataNascimento(request.dataNascimento());
         cliente.setPerfil(Perfil.CLIENTE);
 

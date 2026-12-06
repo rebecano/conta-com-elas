@@ -1,0 +1,36 @@
+package com.contacomelas.backend.service;
+
+import com.contacomelas.backend.dto.LoginRequest;
+import com.contacomelas.backend.dto.LoginResponse;
+import com.contacomelas.backend.model.Cliente;
+import com.contacomelas.backend.repository.ClienteRepository;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final ClienteRepository clienteRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+
+    public LoginResponse login(LoginRequest request) {
+
+        Cliente cliente = clienteRepository.findByEmail(request.email())
+                .orElseThrow(() -> new RuntimeException("E-mail ou senha inválidos"));
+
+        if (!passwordEncoder.matches(request.senha(), cliente.getSenha())) {
+            throw new RuntimeException("E-mail ou senha inválidos");
+        }
+
+        String token = jwtService.gerarToken(
+                cliente.getEmail(),
+                cliente.getPerfil().name()
+        );
+
+        return new LoginResponse(token, "Bearer");
+    }
+}
