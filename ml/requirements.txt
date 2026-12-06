@@ -3,5 +3,7 @@ numpy
 matplotlib
 seaborn
 scipy
-scikit-learn
+scikit-learn==1.6.1
 joblib
+fastapi
+uvicorn
