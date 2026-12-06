@@ -4,6 +4,7 @@ import com.contacomelas.backend.model.Modalidade;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Pattern;
 
 import java.math.BigDecimal;
 
@@ -21,5 +22,9 @@ public record TransferenciaRequest(
         @NotNull(message = "A modalidade é obrigatória")
         Modalidade modalidade,
 
+        @Pattern(
+                regexp = "salario|transporte|contas|mercado|saude|familia|educacao|lazer|outros|nao_informada",
+                message = "Categoria inválida. Use: salario, transporte, contas, mercado, saude, familia, educacao, lazer, outros ou nao_informada"
+        )
         String categoria
 ) {}
