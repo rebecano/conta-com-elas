@@ -1,0 +1,54 @@
+package com.contacomelas.backend.service;
+
+import com.contacomelas.backend.dto.ClienteRequest;
+import com.contacomelas.backend.dto.ClienteResponse;
+import com.contacomelas.backend.exception.ConflitoException;
+import com.contacomelas.backend.exception.RecursoNaoEncontradoException;
+import com.contacomelas.backend.exception.RegraNegocioException;
+import com.contacomelas.backend.model.Cliente;
+import com.contacomelas.backend.model.Perfil;
+import com.contacomelas.backend.repository.ClienteRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.Period;
+
+@Service
+@RequiredArgsConstructor
+public class ClienteService {
+
+    private final ClienteRepository clienteRepository;
+
+    @Transactional
+    public ClienteResponse cadastrar(ClienteRequest request) {
+        if (clienteRepository.existsByCpf(request.cpf())) {
+            throw new ConflitoException("Já existe uma cliente com este CPF");
+        }
+        if (clienteRepository.existsByEmail(request.email())) {
+            throw new ConflitoException("Já existe uma cliente com este e-mail");
+        }
+
+        int idade = Period.between(request.dataNascimento(), LocalDate.now()).getYears();
+        if (idade < 18) {
+            throw new RegraNegocioException("A titular precisa ter pelo menos 18 anos");
+        }
+
+        Cliente cliente = new Cliente();
+        cliente.setNome(request.nome());
+        cliente.setCpf(request.cpf());
+        cliente.setEmail(request.email());
+        cliente.setSenha(request.senha()); // TODO: criptografar com BCrypt (frente 2)
+        cliente.setDataNascimento(request.dataNascimento());
+        cliente.setPerfil(Perfil.CLIENTE);
+
+        Cliente clienteSalvo = clienteRepository.save(cliente);
+        return ClienteResponse.from(clienteSalvo);
+    }
+
+    public Cliente buscarPorId(Long id) {
+        return clienteRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Cliente não encontrado"));
+    }
+}
+
