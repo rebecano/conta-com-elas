@@ -8,6 +8,7 @@ import com.contacomelas.backend.repository.ClienteRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.contacomelas.backend.exception.CredenciaisInvalidasException;
 
 @Service
 @RequiredArgsConstructor
@@ -17,13 +18,14 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
+
     public LoginResponse login(LoginRequest request) {
 
         Cliente cliente = clienteRepository.findByEmail(request.email())
-                .orElseThrow(() -> new RuntimeException("E-mail ou senha inválidos"));
+                .orElseThrow(CredenciaisInvalidasException::new);
 
         if (!passwordEncoder.matches(request.senha(), cliente.getSenha())) {
-            throw new RuntimeException("E-mail ou senha inválidos");
+            throw new CredenciaisInvalidasException();
         }
 
         String token = jwtService.gerarToken(
@@ -33,4 +35,5 @@ public class AuthService {
 
         return new LoginResponse(token, "Bearer");
     }
+
 }

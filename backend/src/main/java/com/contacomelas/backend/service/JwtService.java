@@ -44,4 +44,21 @@ public class JwtService {
                 .getPayload();
     }
 
+    public String extrairEmail(String token) {
+        return extrairClaims(token).getSubject();
+    }
+
+    public String extrairPerfil(String token) {
+        return extrairClaims(token).get("perfil", String.class);
+    }
+
+    public boolean tokenValido(String token) {
+        try {
+            extrairClaims(token);
+            return true;
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
 }
