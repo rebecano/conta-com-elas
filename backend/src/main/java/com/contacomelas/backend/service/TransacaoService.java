@@ -173,24 +173,26 @@ public class TransacaoService {
         transacao.setContaDestino(destino);
 
         if (analise.isEmpty()) {
-            // RN11: sem análise, o dinheiro não sai
+            // RN11: sem análise, o valor fica reservado até a revisão
+            reservarValor(origem, saldoAntes, request.valor());
             transacao.setStatus(StatusTransacao.RETIDA);
-            transacao.setMotivo("Não foi possível analisar a transação agora. Ela ficará retida até a revisão.");
+            transacao.setMotivo("Não foi possível analisar a transação agora. O valor ficou reservado até a revisão.");
         } else {
             FraudeResponse resultado = analise.get();
             transacao.setProbabilidadeFraude(resultado.probabilidade());
 
             switch (resultado.decisao()) {
                 case "BLOQUEAR" -> {
-                    // RN09
+                    // RN09: o dinheiro não sai da conta
                     transacao.setStatus(StatusTransacao.BLOQUEADA);
                     transacao.setMotivo("Transação bloqueada por suspeita de fraude.");
                 }
                 case "CONFIRMAR" -> {
-                    // RN10
+                    // RN10: o valor fica reservado até a confirmação
+                    reservarValor(origem, saldoAntes, request.valor());
                     transacao.setStatus(StatusTransacao.RETIDA);
-                    transacao.setMotivo("Transação retida. Confirme que foi você para liberar.");
-                } 
+                    transacao.setMotivo("Transação retida para confirmação. O valor ficou reservado.");
+                }
                 default -> {
                     origem.setSaldo(saldoAntes.subtract(request.valor()));
                     destino.setSaldo(destino.getSaldo().add(request.valor()));
@@ -203,6 +205,11 @@ public class TransacaoService {
 
         Transacao transacaoSalva = transacaoRepository.save(transacao);
         return TransacaoResponse.from(transacaoSalva);
+    }
+
+    private void reservarValor(Conta origem, BigDecimal saldoAntes, BigDecimal valor) {
+        origem.setSaldo(saldoAntes.subtract(valor));
+        contaRepository.save(origem);
     }
 
     private FraudeRequest montarPedidoFraude(Conta origem, Conta destino, BigDecimal valor, BigDecimal saldoAntes, Modalidade modalidade, String categoria) {
