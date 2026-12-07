@@ -110,6 +110,9 @@ const Api = {
     entrar: (email, senha) => requisicao("POST", "/api/auth/login", { email, senha }),
     cadastrar: dados => requisicao("POST", "/api/auth/cadastro", dados),
 
+    // Cliente logada
+    eu: () => requisicao("GET", "/api/clientes/eu"),
+
     // Contas
     listarContas: () => requisicao("GET", "/api/contas"),
     abrirConta: tipo => requisicao("POST", "/api/contas", { tipo }),

@@ -28,17 +28,111 @@ abas.forEach((aba, i) => {
     });
 });
 
+// ---------- Apresentação do Cofre ----------
+// Aparece antes de abrir o Cofre (modo "abrir") e pelo botão "?" (modo "rever").
+
+const PassosApresentacao = [
+    {
+        titulo: "Sua reserva, longe da pressa.",
+        texto: "O Cofre Delas é um espaço separado dentro da sua conta para guardar a sua reserva. Guardar é na hora e você vê o saldo sempre que quiser."
+    },
+    {
+        titulo: "Resgates grandes esperam 24 horas.",
+        texto: "Resgates de até metade do Cofre caem na sua conta na hora. Se você tirar mais da metade de uma vez, o valor fica reservado e cai em 24 horas."
+    },
+    {
+        titulo: "Tempo para perceber um golpe.",
+        texto: "Golpistas criam urgência: ligam dizendo que é do banco, que é uma emergência. Com a espera, dá tempo de conversar com alguém de confiança e cancelar o resgate."
+    }
+];
+
+const apresentacao = document.getElementById("apresentacao");
+const principal = document.getElementById("cofre-principal");
+const botaoAvancar = document.getElementById("apresentacao-avancar");
+const botaoVoltar = document.getElementById("apresentacao-voltar");
+const avisoApresentacao = document.getElementById("aviso-apresentacao");
+let passoAtual = 0;
+let modoApresentacao = "abrir";
+
+document.getElementById("pontos-passo").innerHTML = PassosApresentacao.map(() => "<span></span>").join("");
+
+function mostrarPassoApresentacao(indice, focar = true) {
+    passoAtual = indice;
+    const passo = PassosApresentacao[indice];
+    const ultimo = indice === PassosApresentacao.length - 1;
+
+    document.getElementById("apresentacao-passo").textContent = `Passo ${indice + 1} de ${PassosApresentacao.length}`;
+    document.getElementById("apresentacao-titulo").textContent = passo.titulo;
+    document.getElementById("apresentacao-texto").textContent = passo.texto;
+    document.querySelectorAll("#pontos-passo span").forEach((p, i) => p.classList.toggle("ativo", i === indice));
+
+    botaoVoltar.classList.toggle("escondido", indice === 0);
+    botaoAvancar.textContent = ultimo ? (modoApresentacao === "abrir" ? "Abrir meu Cofre" : "Entendi") : "Continuar";
+    document.getElementById("apresentacao-sair").textContent = modoApresentacao === "abrir" ? "Agora não" : "Fechar";
+
+    // Leva o foco para o título, para o leitor de tela anunciar o novo passo
+    if (focar) document.getElementById("apresentacao-titulo").focus();
+}
+
+function abrirApresentacao(modo, focar = true) {
+    modoApresentacao = modo;
+    limparAviso(avisoApresentacao);
+    principal.classList.add("escondido");
+    apresentacao.classList.remove("escondido");
+    mostrarPassoApresentacao(0, focar);
+}
+
+function fecharApresentacao() {
+    apresentacao.classList.add("escondido");
+    principal.classList.remove("escondido");
+    document.getElementById("botao-ajuda").focus();
+}
+
+botaoVoltar.addEventListener("click", () => mostrarPassoApresentacao(passoAtual - 1));
+
+botaoAvancar.addEventListener("click", async () => {
+    if (passoAtual < PassosApresentacao.length - 1) {
+        mostrarPassoApresentacao(passoAtual + 1);
+        return;
+    }
+    if (modoApresentacao === "rever") {
+        fecharApresentacao();
+        return;
+    }
+    // Último passo no modo "abrir": abre o Cofre de verdade
+    try {
+        await comBotaoOcupado(botaoAvancar, "Abrindo...", () => Api.abrirConta("POUPANCA"));
+        fecharApresentacao();
+        mostrarAviso(avisoPagina, "Seu Cofre Delas está pronto. Comece guardando um valor.", "sucesso");
+        await carregar();
+    } catch (erro) {
+        mostrarAviso(avisoApresentacao, erro.message);
+    }
+});
+
+document.getElementById("apresentacao-sair").addEventListener("click", () => {
+    if (modoApresentacao === "abrir") window.location.href = "inicio.html";
+    else fecharApresentacao();
+});
+
+document.getElementById("botao-ajuda").addEventListener("click", () => abrirApresentacao("rever"));
+
+// Esc fecha a apresentação no modo "rever"
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && modoApresentacao === "rever" && !apresentacao.classList.contains("escondido")) {
+        fecharApresentacao();
+    }
+});
+
 // ---------- Carregamento ----------
 
 async function carregar() {
     try {
         contas = await minhasContas();
 
+        // Ainda não tem Cofre: mostra a apresentação, que termina com o botão de abrir
         if (!contas.cofre) {
-            document.getElementById("saldo-cofre").textContent = moeda(0);
-            document.getElementById("card-operacoes").classList.add("escondido");
-            document.getElementById("lista-movimentacoes").innerHTML = "";
-            mostrarAviso(avisoPagina, `${avisoSemConta("POUPANCA")} Abra o Cofre na tela inicial.`, "info");
+            abrirApresentacao("abrir", false);
             return;
         }
 
