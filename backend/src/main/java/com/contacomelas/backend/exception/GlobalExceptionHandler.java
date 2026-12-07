@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErroResponse tratarAcessoNegado(AccessDeniedException ex) {
-        return ErroResponse.de(403, ex.getMessage());
+        return ErroResponse.de(403, "Você não tem permissão para acessar este recurso.");
     }
 
     @ExceptionHandler(Exception.class)
