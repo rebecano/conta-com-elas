@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3F4AA0">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+    <link rel="stylesheet" href="css/estilo.css">
+    <title>Cofre Delas | Conta com Elas</title>
+</head>
+<body>
+    <a class="pular-conteudo" href="#principal">Pular para o conteúdo</a>
+
+    <div class="app">
+        <nav class="menu"></nav>
+        <header class="topo"></header>
+
+        <main id="principal" class="conteudo" tabindex="-1">
+            
+
+            <section class="hero hero-agua" data-desenho="cofre" aria-labelledby="titulo-pagina">
+                <div class="marca-produto">
+                    <span class="simbolo" data-simbolo="cofre"></span>
+                    <h1 id="titulo-pagina">Cofre Delas<span class="ponto">.</span></h1>
+                </div>
+                <div>
+                    <p class="rotulo">Guardado no Cofre</p>
+                    <p class="valor-grande" id="saldo-cofre" aria-live="polite">...</p>
+                </div>
+                <p id="saldo-corrente"></p>
+            </section>
+
+            <div class="aviso" id="aviso-pagina" role="alert"></div>
+
+            <section class="aviso aviso-info" aria-label="Como o Cofre protege você">
+                <span>
+                    <strong>Como o Cofre protege você:</strong> resgates de mais da metade do Cofre levam 24 horas
+                    para cair na conta corrente. Se alguém estiver pressionando você a tirar o dinheiro,
+                    esse tempo ajuda a perceber o golpe, e você pode cancelar.
+                </span>
+            </section>
+
+            <section class="bloco bloco-branco escondido" id="card-agendado" aria-labelledby="titulo-agendado" aria-live="polite">
+                <div class="card-titulo">
+                    <h2 id="titulo-agendado">Resgate agendado</h2>
+                    <span class="selo selo-AGENDADA">Agendado</span>
+                </div>
+                <dl class="resumo" id="resumo-agendado"></dl>
+                <button type="button" class="botao botao-perigo" id="botao-cancelar">Cancelar resgate</button>
+            </section>
+
+            <section class="secao" id="card-operacoes">
+                <div class="abas" role="tablist" aria-label="Operações do Cofre">
+                    <button type="button" class="aba" role="tab" id="aba-guardar" aria-controls="painel-guardar" aria-selected="true">Guardar</button>
+                    <button type="button" class="aba" role="tab" id="aba-resgatar" aria-controls="painel-resgatar" aria-selected="false" tabindex="-1">Resgatar</button>
+                </div>
+
+                <div id="painel-guardar" role="tabpanel" aria-labelledby="aba-guardar">
+                    <form id="form-guardar" novalidate>
+                        <div class="campo campo-valor">
+                            <label for="valor-guardar">Quanto guardar</label>
+                            <input id="valor-guardar" name="valor" type="text" inputmode="decimal" placeholder="0,00"
+                                   aria-describedby="dica-guardar" required>
+                            <span class="dica" id="dica-guardar">Sai da conta corrente e entra no Cofre na hora.</span>
+                        </div>
+                        <div class="aviso" id="aviso-guardar" role="alert"></div>
+                        <button type="submit" class="botao">Guardar no Cofre</button>
+                    </form>
+                </div>
+
+                <div id="painel-resgatar" role="tabpanel" aria-labelledby="aba-resgatar" class="escondido">
+                    <form id="form-resgatar" novalidate>
+                        <div class="campo campo-valor">
+                            <label for="valor-resgatar">Quanto resgatar</label>
+                            <input id="valor-resgatar" name="valor" type="text" inputmode="decimal" placeholder="0,00"
+                                   aria-describedby="previsao-resgate" required>
+                            <span class="dica" id="previsao-resgate" aria-live="polite">Vai para a sua conta corrente.</span>
+                        </div>
+                        <div class="aviso" id="aviso-resgatar" role="alert"></div>
+                        <button type="submit" class="botao">Resgatar</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="secao" aria-labelledby="titulo-movimentacoes">
+                <h2 id="titulo-movimentacoes">Resgates</h2>
+                <ul class="lista" id="lista-movimentacoes">
+                    <li class="carregando">Carregando...</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/cofre.js"></script>
+    <!-- VLibras: tradução do conteúdo para a Língua Brasileira de Sinais (governo federal) -->
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>if (window.VLibras) new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
+</body>
+</html>

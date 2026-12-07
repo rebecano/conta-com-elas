@@ -1,0 +1,145 @@
+// Tela inicial: saldos, atalhos e últimas movimentações
+
+const sessao = Sessao.exigir("CLIENTE");
+montarEstrutura("inicio", "CLIENTE");
+
+document.getElementById("ic-transferir").innerHTML = Icones.transferir;
+document.getElementById("ic-cofre").innerHTML = Icones.cofre;
+document.getElementById("ic-depositar").innerHTML = Icones.depositar;
+document.getElementById("ic-receber").innerHTML = Icones.receber;
+document.getElementById("ic-assistente").innerHTML = Icones.assistente;
+if (sessao) document.getElementById("email-cliente").textContent = sessao.email;
+
+const avisoPagina = document.getElementById("aviso-pagina");
+let contas = { corrente: null, cofre: null };
+
+// ---------- Mostrar/esconder saldos ----------
+
+let saldosEscondidos = localStorage.getItem("saldos-escondidos") === "sim";
+const botaoOlho = document.getElementById("botao-olho");
+
+function atualizarOlho() {
+    botaoOlho.setAttribute("aria-pressed", String(saldosEscondidos));
+    botaoOlho.querySelector(".so-leitor").textContent = saldosEscondidos ? "Mostrar saldos" : "Esconder saldos";
+    document.getElementById("icone-olho").innerHTML = saldosEscondidos ? Icones.olhoFechado : Icones.olho;
+}
+
+botaoOlho.addEventListener("click", () => {
+    saldosEscondidos = !saldosEscondidos;
+    localStorage.setItem("saldos-escondidos", saldosEscondidos ? "sim" : "nao");
+    atualizarOlho();
+    renderizarSaldos();
+});
+
+function valorSaldo(valor) {
+    return saldosEscondidos
+        ? '<span class="oculto-valor" aria-label="Saldo escondido">R$ ••••</span>'
+        : moeda(valor);
+}
+
+// ---------- Saldos ----------
+
+function renderizarSaldos() {
+    const corrente = document.getElementById("corrente-conteudo");
+    const cofre = document.getElementById("cofre-conteudo");
+
+    if (contas.corrente) {
+        corrente.innerHTML = `
+            <p class="rotulo">Saldo da conta corrente</p>
+            <p class="valor-grande">${valorSaldo(contas.corrente.saldo)}</p>
+            <p class="texto-secundario">Conta ${escaparHtml(contas.corrente.numero)}</p>`;
+    } else {
+        corrente.innerHTML = `
+            <p class="texto-secundario">${avisoSemConta("CORRENTE")}</p>
+            <button type="button" class="botao botao-claro" data-abrir="CORRENTE">Abrir conta corrente</button>`;
+    }
+
+    if (contas.cofre) {
+        cofre.innerHTML = `
+            <a class="linha-link" href="cofre.html">
+                <span class="simbolo simbolo-pequeno">${Simbolos.cofre}</span>
+                <span class="linha-link-texto">
+                    <span class="rotulo">Cofre Delas</span>
+                    <span class="valor-medio bloco-linha">${valorSaldo(contas.cofre.saldo)}</span>
+                    <span class="texto-secundario">Guardado com proteção contra golpes</span>
+                </span>
+                ${Icones.seta}
+            </a>`;
+    } else {
+        cofre.innerHTML = `
+            <h2>Cofre Delas</h2>
+            <p class="texto-secundario">Guarde a sua reserva com uma proteção extra: resgates grandes levam 24 horas, tempo para perceber um golpe.</p>
+            <button type="button" class="botao" data-abrir="POUPANCA">Abrir meu Cofre</button>`;
+    }
+
+    document.querySelectorAll("[data-abrir]").forEach(botao =>
+        botao.addEventListener("click", () => abrirConta(botao, botao.dataset.abrir)));
+}
+
+async function abrirConta(botao, tipo) {
+    limparAviso(avisoPagina);
+    try {
+        await comBotaoOcupado(botao, "Abrindo...", () => Api.abrirConta(tipo));
+        await carregar();
+    } catch (erro) {
+        mostrarAviso(avisoPagina, erro.message);
+    }
+}
+
+// ---------- Carregamento ----------
+
+async function carregar() {
+    try {
+        contas = await minhasContas();
+        renderizarSaldos();
+
+        const lista = document.getElementById("lista-movimentacoes");
+        if (contas.corrente) {
+            const extrato = await Api.extrato(contas.corrente.id);
+            renderizarMovimentacoes(lista, extrato, contas.corrente);
+        } else {
+            lista.innerHTML = '<li class="vazio">Abra a sua conta corrente para começar.</li>';
+        }
+    } catch (erro) {
+        mostrarAviso(avisoPagina, erro.message);
+    }
+}
+
+// ---------- Depósito ----------
+
+const dialogo = document.getElementById("dialogo-deposito");
+const formDeposito = document.getElementById("form-deposito");
+const avisoDeposito = document.getElementById("aviso-deposito");
+
+document.getElementById("botao-depositar").addEventListener("click", () => {
+    if (!contas.corrente) {
+        mostrarAviso(avisoPagina, "Abra a sua conta corrente antes de depositar.");
+        return;
+    }
+    formDeposito.reset();
+    limparAviso(avisoDeposito);
+    dialogo.showModal();
+});
+
+document.getElementById("cancelar-deposito").addEventListener("click", () => dialogo.close());
+
+formDeposito.addEventListener("submit", async evento => {
+    evento.preventDefault();
+    const valor = lerValor(formDeposito.valor.value);
+    if (!(valor > 0)) {
+        mostrarAviso(avisoDeposito, "Informe um valor maior que zero.");
+        return;
+    }
+    const botao = formDeposito.querySelector("button[type=submit]");
+    try {
+        await comBotaoOcupado(botao, "Depositando...", () => Api.depositar(contas.corrente.id, valor));
+        dialogo.close();
+        mostrarAviso(avisoPagina, `Depósito de ${moeda(valor)} feito.`, "sucesso");
+        await carregar();
+    } catch (erro) {
+        mostrarAviso(avisoDeposito, erro.message);
+    }
+});
+
+atualizarOlho();
+if (sessao) carregar();
