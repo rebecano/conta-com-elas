@@ -36,4 +36,13 @@ public class AuthService {
         return new LoginResponse(token, "Bearer");
     }
 
+    public Cliente clienteLogado() {
+        String email = org.springframework.security.core.context.SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        return clienteRepository.findByEmail(email)
+                .orElseThrow(CredenciaisInvalidasException::new);
+    }
 }
