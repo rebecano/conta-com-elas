@@ -33,10 +33,15 @@ public class TransacaoService {
     private final ContaRepository contaRepository;
     private final ContaService contaService;
     private final FraudeClient fraudeClient;
+    private final AuthService authService;
 
     @Transactional
     public TransacaoResponse depositar(MovimentacaoRequest request) {
         Conta conta = contaService.buscarPorId(request.contaId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
         contaService.validarContaAtiva(conta);
 
         BigDecimal saldoAntes = conta.getSaldo();
@@ -54,12 +59,15 @@ public class TransacaoService {
 
         Transacao transacaoSalva = transacaoRepository.save(transacao);
         return TransacaoResponse.from(transacaoSalva);
-
     }
 
     @Transactional
     public TransacaoResponse sacar(MovimentacaoRequest request) {
         Conta conta = contaService.buscarPorId(request.contaId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
         contaService.validarContaAtiva(conta);
 
         BigDecimal saldoAntes = conta.getSaldo();
@@ -85,29 +93,46 @@ public class TransacaoService {
 
     public ContaResponse consultarSaldo(Long contaId) {
         Conta conta = contaService.buscarPorId(contaId);
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
         return ContaResponse.from(conta);
     }
 
     public List<TransacaoResponse> extrato(Long contaId) {
-        contaService.buscarPorId(contaId);
+        Conta conta = contaService.buscarPorId(contaId);
 
-        List<Transacao> transacoes = transacaoRepository.findTop10ByContaOrigemIdOrderByDataHoraDesc(contaId);
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
+        List<Transacao> transacoes =
+                transacaoRepository.findTop10ByContaOrigemIdOrderByDataHoraDesc(contaId);
+
         List<TransacaoResponse> resposta = new ArrayList<>();
+
         for (Transacao transacao : transacoes) {
             resposta.add(TransacaoResponse.from(transacao));
         }
+
         return resposta;
     }
 
     @Transactional
     public TransacaoResponse transferir(TransferenciaRequest request) {
         Conta origem = contaService.buscarPorId(request.contaOrigemId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(origem, cliente);
+
         Conta destino = contaRepository.findByNumero(request.numeroContaDestino())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Conta de destino não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Conta de destino não encontrada"));
 
         // RN06: não pode transferir para a própria conta
         if (origem.getId().equals(destino.getId())) {
-            throw new RegraNegocioException("A conta de destino deve ser diferente da origem");
+            throw new RegraNegocioException(
+                    "A conta de destino deve ser diferente da origem");
         }
 
         // RN07: conta bloqueada não envia nem recebe
@@ -123,8 +148,10 @@ public class TransacaoService {
         // RN08: limite diário de R$ 5.000 em transferências
         BigDecimal totalHoje = somarTransferenciasDeHoje(origem.getId());
         BigDecimal limiteDiario = new BigDecimal("5000");
+
         if (totalHoje.add(request.valor()).compareTo(limiteDiario) > 0) {
-            throw new RegraNegocioException("Limite diário de transferência atingido");
+            throw new RegraNegocioException(
+                    "Limite diário de transferência atingido");
         }
 
         // RN09 a RN11: análise de fraude antes de mexer nos saldos
@@ -162,8 +189,9 @@ public class TransacaoService {
                 case "CONFIRMAR" -> {
                     // RN10
                     transacao.setStatus(StatusTransacao.RETIDA);
-                    transacao.setMotivo("Transacao retida. Confirme que foi você liberar.");
-                } default -> {
+                    transacao.setMotivo("Transação retida. Confirme que foi você para liberar.");
+                } 
+                default -> {
                     origem.setSaldo(saldoAntes.subtract(request.valor()));
                     destino.setSaldo(destino.getSaldo().add(request.valor()));
                     contaRepository.save(origem);

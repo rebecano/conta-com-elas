@@ -11,7 +11,7 @@ import com.contacomelas.backend.repository.ContaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 import java.util.Random;
 
@@ -20,13 +20,14 @@ import java.util.Random;
 public class ContaService {
 
     private final ContaRepository contaRepository;
-    private final ClienteService clienteService;
 
     @Transactional
-    public ContaResponse abrirConta(Long clienteId, ContaRequest request) {
-        Cliente cliente = clienteService.buscarPorId(clienteId);
-        if (contaRepository.existsByClienteIdAndTipo(clienteId, request.tipo())) {
-            throw new RegraNegocioException("A cliente já possui uma conta deste tipo");
+    public ContaResponse abrirConta(Cliente cliente, ContaRequest request) {
+
+        if (contaRepository.existsByClienteIdAndTipo(
+                cliente.getId(), request.tipo())) {
+            throw new RegraNegocioException(
+                    "A cliente já possui uma conta deste tipo");
         }
 
         Conta conta = new Conta();
@@ -38,13 +39,17 @@ public class ContaService {
         return ContaResponse.from(contaSalva);
     }
 
-    public List<ContaResponse> listarDaCliente(Long clienteId) {
-        return contaRepository.findByClienteId(clienteId)
-                .stream().map(conta -> ContaResponse.from(conta)).toList();
+    public List<ContaResponse> listarDaCliente(Cliente cliente) {
+        return contaRepository.findByClienteId(cliente.getId())
+                .stream()
+                .map(ContaResponse::from)
+                .toList();
     }
 
     public Conta buscarPorId(Long id) {
-        return contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Conta não encontrada"));
+        return contaRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException("Conta não encontrada"));
     }
 
     public void validarContaAtiva(Conta conta) {
@@ -56,9 +61,17 @@ public class ContaService {
     private String gerarNumero() {
         String numero;
         do {
-            numero = String.valueOf(100000 + new Random().nextInt(900000));
+            numero = String.valueOf(
+                    100000 + new Random().nextInt(900000));
         } while (contaRepository.existsByNumero(numero));
+
         return numero;
     }
-}
 
+    public void validarPropriedade(Conta conta, Cliente cliente) {
+        if (!conta.getCliente().getId().equals(cliente.getId())) {
+            throw new AccessDeniedException(
+                    "Você não tem permissão para acessar esta conta");
+        }
+    }
+}
