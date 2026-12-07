@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.contacomelas.backend.repository.ClienteRepository;
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 import java.util.Random;
 
@@ -48,7 +49,9 @@ public class ContaService {
     }
 
     public Conta buscarPorId(Long id) {
-        return contaRepository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Conta não encontrada"));
+        return contaRepository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException("Conta não encontrada"));
     }
 
     public void validarContaAtiva(Conta conta) {
@@ -60,8 +63,10 @@ public class ContaService {
     private String gerarNumero() {
         String numero;
         do {
-            numero = String.valueOf(100000 + new Random().nextInt(900000));
+            numero = String.valueOf(
+                    100000 + new Random().nextInt(900000));
         } while (contaRepository.existsByNumero(numero));
+
         return numero;
     }
 
@@ -85,3 +90,10 @@ public class ContaService {
     }
 }
 
+    public void validarPropriedade(Conta conta, Cliente cliente) {
+        if (!conta.getCliente().getId().equals(cliente.getId())) {
+            throw new AccessDeniedException(
+                    "Você não tem permissão para acessar esta conta");
+        }
+    }
+}

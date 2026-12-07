@@ -13,7 +13,7 @@ class TransacaoEntrada(BaseModel):
     saldo_antes: float = Field(gt=0, description="Saldo da conta antes da transação")
     transacoes_24h: int = Field(ge=0, description="Quantidade de transações da conta nas últimas 24h")
     idade_cliente: int = Field(ge=18, le=120)
-    tipo_conta: Literal["corrente", "poupança"]
+    tipo_conta: Literal["corrente", "poupanca"]
     tipo_transacao: Literal["transferencia", "saque", "deposito"]
     modalidade: Literal["pix", "ted", "nao_se_aplica"]
     categoria: Literal["salario", "transporte", "contas", "mercado", "saude", "familia", "deposito", "educacao", "lazer", "outros", "nao_informada"]

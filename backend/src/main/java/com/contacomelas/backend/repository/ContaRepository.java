@@ -13,5 +13,6 @@ public interface ContaRepository extends JpaRepository<Conta, Long> {
     List<Conta> findByClienteId(Long clienteId);
     Optional<Conta> findByNumero(String numero);
     boolean existsByClienteIdAndTipo(Long clienteId, TipoConta tipo);
+    Optional<Conta> findByClienteIdAndTipo(Long clienteId, TipoConta tipo);
 
 }

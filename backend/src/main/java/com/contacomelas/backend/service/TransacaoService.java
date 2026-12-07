@@ -4,6 +4,9 @@ import com.contacomelas.backend.dto.ContaResponse;
 import com.contacomelas.backend.dto.MovimentacaoRequest;
 import com.contacomelas.backend.dto.TransacaoResponse;
 import com.contacomelas.backend.dto.TransferenciaRequest;
+import com.contacomelas.backend.dto.FraudeRequest;
+import com.contacomelas.backend.dto.FraudeResponse;
+import com.contacomelas.backend.client.FraudeClient;
 import com.contacomelas.backend.exception.RecursoNaoEncontradoException;
 import com.contacomelas.backend.exception.RegraNegocioException;
 import com.contacomelas.backend.model.*;
@@ -16,6 +19,9 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,10 +32,16 @@ public class TransacaoService {
     private final TransacaoRepository transacaoRepository;
     private final ContaRepository contaRepository;
     private final ContaService contaService;
+    private final FraudeClient fraudeClient;
+    private final AuthService authService;
 
     @Transactional
     public TransacaoResponse depositar(MovimentacaoRequest request) {
         Conta conta = contaService.buscarPorId(request.contaId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
         contaService.validarContaAtiva(conta);
 
         BigDecimal saldoAntes = conta.getSaldo();
@@ -47,12 +59,19 @@ public class TransacaoService {
 
         Transacao transacaoSalva = transacaoRepository.save(transacao);
         return TransacaoResponse.from(transacaoSalva);
-
     }
 
     @Transactional
     public TransacaoResponse sacar(MovimentacaoRequest request) {
         Conta conta = contaService.buscarPorId(request.contaId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
+        if (conta.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException("Para sacar do Cofre Delas, faça primeiro o resgate para a conta corrente.");
+        }
+
         contaService.validarContaAtiva(conta);
 
         BigDecimal saldoAntes = conta.getSaldo();
@@ -78,25 +97,45 @@ public class TransacaoService {
 
     public ContaResponse consultarSaldo(Long contaId) {
         Conta conta = contaService.buscarPorId(contaId);
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
         return ContaResponse.from(conta);
     }
 
     public List<TransacaoResponse> extrato(Long contaId) {
-        contaService.buscarPorId(contaId);
+        Conta conta = contaService.buscarPorId(contaId);
 
-        List<Transacao> transacoes = transacaoRepository.findTop10ByContaOrigemIdOrderByDataHoraDesc(contaId);
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(conta, cliente);
+
+        List<Transacao> transacoes =
+                transacaoRepository.findTop10ByContaOrigemIdOrderByDataHoraDesc(contaId);
+
         List<TransacaoResponse> resposta = new ArrayList<>();
+
         for (Transacao transacao : transacoes) {
             resposta.add(TransacaoResponse.from(transacao));
         }
+
         return resposta;
     }
 
     @Transactional
     public TransacaoResponse transferir(TransferenciaRequest request) {
         Conta origem = contaService.buscarPorId(request.contaOrigemId());
+
+        Cliente cliente = authService.clienteLogado();
+        contaService.validarPropriedade(origem, cliente);
+
+        if (origem.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException("Para tirar dinheiro do Cofre Delas, use o resgate.");
+        }
+
         Conta destino = contaRepository.findByNumero(request.numeroContaDestino())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Conta de destino não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Conta de destino não encontrada"));
 
         // RN06: não pode transferir para a própria conta
         if (origem.getId().equals(destino.getId())) {
@@ -116,21 +155,20 @@ public class TransacaoService {
         // RN08: limite diário de R$ 5.000 em transferências
         BigDecimal totalHoje = somarTransferenciasDeHoje(origem.getId());
         BigDecimal limiteDiario = new BigDecimal("5000");
+
         if (totalHoje.add(request.valor()).compareTo(limiteDiario) > 0) {
-            throw new RegraNegocioException("Limite diário de transferência atingido");
+            throw new RegraNegocioException(
+                    "Limite diário de transferência atingido");
         }
 
-        // FRENTE 3: aqui entram o Cofre (RN12) e o modelo de fraude (RN09 a RN11)
-
-        origem.setSaldo(saldoAntes.subtract(request.valor()));
-        destino.setSaldo(destino.getSaldo().add(request.valor()));
-        contaRepository.save(origem);
-        contaRepository.save(destino);
-
+        // RN09 a RN11: análise de fraude antes de mexer nos saldos
         String categoria = request.categoria();
         if (categoria == null || categoria.isBlank()) {
             categoria = "nao_informada";
         }
+
+        FraudeRequest pedido = montarPedidoFraude(origem, destino, request.valor(), saldoAntes, request.modalidade(), categoria);
+        Optional<FraudeResponse> analise = fraudeClient.avaliar(pedido);
 
         Transacao transacao = new Transacao();
         transacao.setTipo(TipoTransacao.TRANSFERENCIA);
@@ -140,10 +178,71 @@ public class TransacaoService {
         transacao.setSaldoAntes(saldoAntes);
         transacao.setContaOrigem(origem);
         transacao.setContaDestino(destino);
-        transacao.setStatus(StatusTransacao.CONCLUIDA);
+
+        if (analise.isEmpty()) {
+            // RN11: sem análise, o valor fica reservado até a revisão
+            reservarValor(origem, saldoAntes, request.valor());
+            transacao.setStatus(StatusTransacao.RETIDA);
+            transacao.setMotivo("Não foi possível analisar a transação agora. O valor ficou reservado até a revisão.");
+        } else {
+            FraudeResponse resultado = analise.get();
+            transacao.setProbabilidadeFraude(resultado.probabilidade());
+
+            switch (resultado.decisao()) {
+                case "BLOQUEAR" -> {
+                    // RN09: o dinheiro não sai da conta
+                    transacao.setStatus(StatusTransacao.BLOQUEADA);
+                    transacao.setMotivo("Transação bloqueada por suspeita de fraude.");
+                }
+                case "CONFIRMAR" -> {
+                    // RN10: o valor fica reservado até a confirmação
+                    reservarValor(origem, saldoAntes, request.valor());
+                    transacao.setStatus(StatusTransacao.RETIDA);
+                    transacao.setMotivo("Transação retida para confirmação. O valor ficou reservado.");
+                }
+                default -> {
+                    origem.setSaldo(saldoAntes.subtract(request.valor()));
+                    destino.setSaldo(destino.getSaldo().add(request.valor()));
+                    contaRepository.save(origem);
+                    contaRepository.save(destino);
+                    transacao.setStatus(StatusTransacao.CONCLUIDA);
+                }
+            }
+        }
 
         Transacao transacaoSalva = transacaoRepository.save(transacao);
         return TransacaoResponse.from(transacaoSalva);
+    }
+
+    private void reservarValor(Conta origem, BigDecimal saldoAntes, BigDecimal valor) {
+        origem.setSaldo(saldoAntes.subtract(valor));
+        contaRepository.save(origem);
+    }
+
+    private FraudeRequest montarPedidoFraude(Conta origem, Conta destino, BigDecimal valor, BigDecimal saldoAntes, Modalidade modalidade, String categoria) {
+        int idadeCliente = Period.between(origem.getCliente().getDataNascimento(), LocalDate.now()).getYears();
+
+        long idadeContaDestino = ChronoUnit.DAYS.between(destino.getDataCriacao(), LocalDateTime.now());
+
+        int transacoes24h = transacaoRepository
+                .findByContaOrigemIdAndDataHoraAfter(origem.getId(), LocalDateTime.now().minusHours(24))
+                .size() + 1;
+
+        boolean jaTransferiuAntes = transacaoRepository.existsByContaOrigemIdAndContaDestinoIdAndStatus(
+                origem.getId(), destino.getId(), StatusTransacao.CONCLUIDA);
+
+        return new FraudeRequest(
+                valor.doubleValue(),
+                saldoAntes.doubleValue(),
+                transacoes24h,
+                idadeCliente,
+                origem.getTipo().name().toLowerCase(),
+                "transferencia",
+                modalidade.name().toLowerCase(),
+                categoria,
+                jaTransferiuAntes ? "nao" : "sim",
+                idadeContaDestino
+        );
     }
 
     private BigDecimal somarTransferenciasDeHoje(Long contaId) {
