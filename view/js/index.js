@@ -33,10 +33,20 @@ abas.forEach((aba, indice) => {
 
 // ---------- Entrar ----------
 
-async function entrar(email, senha) {
+async function entrar(email, senha, depoisDoLogin) {
     const resposta = await Api.entrar(email, senha);
     Sessao.salvar(resposta.token);
+    if (depoisDoLogin) await depoisDoLogin();
     irParaInicio(Sessao.dados()?.perfil);
+}
+
+// Banco digital: a conta já nasce com o cadastro (no backend, tipo CORRENTE)
+async function abrirContaDigital() {
+    try {
+        await Api.abrirConta("CORRENTE");
+    } catch {
+        // se falhar, o Início tenta de novo e mostra o botão "Ativar minha conta"
+    }
 }
 
 const formEntrar = document.getElementById("form-entrar");
@@ -91,7 +101,7 @@ formCriar.addEventListener("submit", async evento => {
     try {
         await comBotaoOcupado(botao, "Criando conta...", async () => {
             await Api.cadastrar(dados);
-            await entrar(dados.email, dados.senha);
+            await entrar(dados.email, dados.senha, abrirContaDigital);
         });
     } catch (erro) {
         mostrarAviso(avisoCriar, erro.message);

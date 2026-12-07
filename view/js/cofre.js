@@ -44,7 +44,7 @@ async function carregar() {
 
         document.getElementById("saldo-cofre").textContent = moeda(contas.cofre.saldo);
         document.getElementById("saldo-corrente").textContent = contas.corrente
-            ? `Na conta corrente: ${moeda(contas.corrente.saldo)}`
+            ? `Disponível na conta: ${moeda(contas.corrente.saldo)}`
             : avisoSemConta("CORRENTE");
 
         const extrato = await Api.extrato(contas.cofre.id);
@@ -64,7 +64,7 @@ function renderizarAgendado() {
 
     document.getElementById("resumo-agendado").innerHTML = `
         <div><dt>Valor</dt><dd class="valor">${moeda(resgateAgendado.valor)}</dd></div>
-        <div><dt>Cai na conta corrente em</dt><dd>${dataHora(resgateAgendado.dataLiberacao)}</dd></div>
+        <div><dt>Cai na sua conta em</dt><dd>${dataHora(resgateAgendado.dataLiberacao)}</dd></div>
         <div><dt>Pedido em</dt><dd>${dataHora(resgateAgendado.dataHora)}</dd></div>`;
 }
 
@@ -80,7 +80,7 @@ formGuardar.addEventListener("submit", async evento => {
 
     if (!contas.corrente) return mostrarAviso(avisoGuardar, avisoSemConta("CORRENTE"));
     if (!(valor > 0)) return mostrarAviso(avisoGuardar, "Informe um valor maior que zero.");
-    if (valor > Number(contas.corrente.saldo)) return mostrarAviso(avisoGuardar, "O valor é maior que o saldo da conta corrente.");
+    if (valor > Number(contas.corrente.saldo)) return mostrarAviso(avisoGuardar, "O valor é maior que o saldo disponível na conta.");
 
     const botao = formGuardar.querySelector("button[type=submit]");
     try {
@@ -104,11 +104,11 @@ function atualizarPrevisao() {
     const valor = lerValor(formResgatar.valor.value);
     const saldo = Number(contas.cofre?.saldo || 0);
     if (!(valor > 0) || !saldo) {
-        previsao.textContent = `Vai para a sua conta corrente. Até ${moeda(saldo / 2)} cai na hora.`;
+        previsao.textContent = `Vai para o saldo da sua conta. Até ${moeda(saldo / 2)} cai na hora.`;
     } else if (valor > saldo / 2) {
         previsao.textContent = "Esse valor é mais da metade do Cofre: o resgate será agendado e cai em 24 horas.";
     } else {
-        previsao.textContent = "Esse valor cai na hora na sua conta corrente.";
+        previsao.textContent = "Esse valor cai na hora na sua conta.";
     }
 }
 
@@ -130,7 +130,7 @@ formResgatar.addEventListener("submit", async evento => {
         if (t.status === "AGENDADA") {
             mostrarAviso(avisoPagina, `Resgate de ${moeda(valor)} agendado para ${dataHora(t.dataLiberacao)}. Se não foi você, cancele.`, "alerta");
         } else {
-            mostrarAviso(avisoPagina, `${moeda(valor)} resgatados para a conta corrente.`, "sucesso");
+            mostrarAviso(avisoPagina, `${moeda(valor)} resgatados para a sua conta.`, "sucesso");
         }
         await carregar();
     } catch (erro) {
