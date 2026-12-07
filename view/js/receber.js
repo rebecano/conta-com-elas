@@ -1,4 +1,4 @@
-// Receber: QR code e número da conta corrente
+// Receber: QR code e número da conta
 
 const sessao = Sessao.exigir("CLIENTE");
 montarEstrutura("receber", "CLIENTE");

@@ -216,11 +216,11 @@ function montarEstrutura(paginaAtual, perfil) {
     }));
 }
 
-// Mensagem amigável quando falta a conta corrente ou o Cofre
+// Mensagem amigável quando falta a conta (tipo CORRENTE no backend) ou o Cofre (tipo POUPANCA)
 function avisoSemConta(tipo) {
     return tipo === "POUPANCA"
         ? "Você ainda não abriu o seu Cofre Delas."
-        : "Você ainda não tem conta corrente.";
+        : "Sua conta ainda não foi ativada.";
 }
 
 // ---------- Lista de movimentações (usada no Início e no Cofre) ----------

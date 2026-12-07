@@ -45,13 +45,13 @@ function renderizarSaldos() {
 
     if (contas.corrente) {
         corrente.innerHTML = `
-            <p class="rotulo">Saldo da conta corrente</p>
+            <p class="rotulo">Saldo disponível</p>
             <p class="valor-grande">${valorSaldo(contas.corrente.saldo)}</p>
             <p class="texto-secundario">Conta ${escaparHtml(contas.corrente.numero)}</p>`;
     } else {
         corrente.innerHTML = `
             <p class="texto-secundario">${avisoSemConta("CORRENTE")}</p>
-            <button type="button" class="botao botao-claro" data-abrir="CORRENTE">Abrir conta corrente</button>`;
+            <button type="button" class="botao botao-claro" data-abrir="CORRENTE">Ativar minha conta</button>`;
     }
 
     if (contas.cofre) {
@@ -91,6 +91,17 @@ async function abrirConta(botao, tipo) {
 async function carregar() {
     try {
         contas = await minhasContas();
+
+        // A conta é aberta automaticamente: se ainda não existir (cliente antiga), abre agora
+        if (!contas.corrente) {
+            try {
+                await Api.abrirConta("CORRENTE");
+                contas = await minhasContas();
+            } catch {
+                // se falhar, a tela mostra o botão "Ativar minha conta"
+            }
+        }
+
         renderizarSaldos();
 
         const lista = document.getElementById("lista-movimentacoes");
@@ -98,7 +109,7 @@ async function carregar() {
             const extrato = await Api.extrato(contas.corrente.id);
             renderizarMovimentacoes(lista, extrato, contas.corrente);
         } else {
-            lista.innerHTML = '<li class="vazio">Abra a sua conta corrente para começar.</li>';
+            lista.innerHTML = '<li class="vazio">Ative a sua conta para começar.</li>';
         }
     } catch (erro) {
         mostrarAviso(avisoPagina, erro.message);
@@ -113,7 +124,7 @@ const avisoDeposito = document.getElementById("aviso-deposito");
 
 document.getElementById("botao-depositar").addEventListener("click", () => {
     if (!contas.corrente) {
-        mostrarAviso(avisoPagina, "Abra a sua conta corrente antes de depositar.");
+        mostrarAviso(avisoPagina, "Ative a sua conta antes de depositar.");
         return;
     }
     formDeposito.reset();

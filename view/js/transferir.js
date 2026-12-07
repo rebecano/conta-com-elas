@@ -30,7 +30,7 @@ async function carregarConta() {
     try {
         const contas = await minhasContas();
         contaCorrente = contas.corrente;
-        saldo.textContent = contaCorrente ? moeda(contaCorrente.saldo) : "Sem conta corrente";
+        saldo.textContent = contaCorrente ? moeda(contaCorrente.saldo) : "Conta não ativada";
         if (!contaCorrente) mostrarAviso(avisoDados, `${avisoSemConta("CORRENTE")} Abra a conta na tela inicial.`, "info");
     } catch (erro) {
         mostrarAviso(avisoDados, erro.message);
@@ -46,7 +46,7 @@ form.addEventListener("submit", evento => {
     const destino = form.destino.value.trim();
     const valor = lerValor(form.valor.value);
 
-    if (!contaCorrente) return mostrarAviso(avisoDados, "Você precisa de uma conta corrente para transferir.");
+    if (!contaCorrente) return mostrarAviso(avisoDados, "Ative a sua conta na tela inicial para transferir.");
     if (!destino) return mostrarAviso(avisoDados, "Informe o número da conta de destino.");
     if (destino === contaCorrente.numero) return mostrarAviso(avisoDados, "A conta de destino precisa ser diferente da sua.");
     if (!(valor > 0)) return mostrarAviso(avisoDados, "Informe um valor maior que zero.");
