@@ -13,8 +13,8 @@ O modelo usado aqui foi desenvolvido no **Projeto 3 do bootcamp #elastech**
 | `transacoes_equipe_10.csv` | Base de transações usada no treino |
 | `requirements.txt` | Bibliotecas Python do notebook e da API |
 | `modelo/modelo_fraude.joblib` | Modelo treinado (Random Forest) |
-| `modelo/colunas.joblib` | Lista das 27 colunas, na ordem usada no treino |
-| `api/` | Serviço FastAPI que o backend Java chama para avaliar cada transferência |
+| `modelo/colunas_modelo.joblib` | Lista das 27 colunas, na ordem usada no treino |
+| `api/main.py` | Serviço FastAPI que o backend Java chama para avaliar cada transferência |
 
 ## Resumo do modelo
 
@@ -22,3 +22,35 @@ O modelo usado aqui foi desenvolvido no **Projeto 3 do bootcamp #elastech**
 - Validação cruzada: precisão 1,000 e recall 0,825
 - Variável mais importante: `prop_saldo` (quanto do saldo a transação leva)
 - Decisão: probabilidade de 0,5 ou mais bloqueia, entre 0,3 e 0,5 pede confirmação, abaixo de 0,3 libera
+
+## Como rodar a API
+
+```powershell
+cd ml
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn api.main:app --reload
+```
+
+- Documentação interativa: http://localhost:8000/docs
+- `GET /saude`: confirma que o modelo carregou (27 colunas)
+- `POST /prever`: recebe os dados brutos da transação e devolve a probabilidade e a decisão
+
+Exemplo de entrada:
+```json
+{
+  "valor": 2700,
+  "saldo_antes": 3000,
+  "transacoes_24h": 3,
+  "idade_cliente": 68,
+  "tipo_conta": "corrente",
+  "tipo_transacao": "transferencia",
+  "modalidade": "pix",
+  "categoria": "familia",
+  "destino_novo": "sim",
+  "idade_conta_destino_dias": 30
+}
+```
+
+O Java envia os dados brutos; a API calcula o `prop_saldo`, faz o one-hot e organiza as 27 colunas na ordem do treino.
