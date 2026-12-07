@@ -1,67 +1,79 @@
 package com.contacomelas.backend.controller;
 
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.context.annotation.Import;
-
 import com.contacomelas.backend.config.SecurityConfig;
-import com.contacomelas.backend.service.ClienteService;
-import com.contacomelas.backend.service.JwtService;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import org.junit.jupiter.api.Test;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import com.contacomelas.backend.service.ContaService;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import com.contacomelas.backend.repository.ContaRepository;
-import com.contacomelas.backend.repository.ClienteRepository;
 import com.contacomelas.backend.model.Cliente;
-import java.util.Optional;
-import static org.mockito.Mockito.when;
+import com.contacomelas.backend.service.AnaliseService;
+import com.contacomelas.backend.service.AuthService;
+import com.contacomelas.backend.service.ContaService;
+import com.contacomelas.backend.service.JwtService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(ContaController.class)
-@Import({SecurityConfig.class, ContaService.class})
+import java.util.List;
+
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest({ContaController.class, AnaliseController.class})
+@Import(SecurityConfig.class)
 class ControllerSecurityTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
-    private ClienteService clienteService;
+    private ContaService contaService;
+
+    @MockitoBean
+    private AuthService authService;
+
+    @MockitoBean
+    private AnaliseService analiseService;
 
     @MockitoBean
     private JwtService jwtService;
 
-    @MockitoBean
-    private ContaRepository contaRepository;
-
-    @MockitoBean
-    private ClienteRepository clienteRepository;
-
     @Test
-    void deveRetornar401QuandoAcessarSemToken() throws Exception {
-
-        mockMvc.perform(get("/api/clientes/1/contas"))
+    void deveRetornar401QuandoAcessarContasSemToken() throws Exception {
+        mockMvc.perform(get("/api/contas"))
                 .andExpect(status().isUnauthorized());
-
     }
 
     @Test
-    void deveRetornar403QuandoClienteAcessarContaDeOutraCliente() throws Exception {
+    void deveListarAsContasDaClienteLogada() throws Exception {
+        Cliente ana = new Cliente();
+        ana.setId(1L);
+        ana.setEmail("ana@email.com");
 
-        Cliente cliente = new Cliente();
-        cliente.setId(1L);
-        cliente.setEmail("ana@email.com");
+        when(authService.clienteLogado()).thenReturn(ana);
+        when(contaService.listarDaCliente(ana)).thenReturn(List.of());
 
-        when(clienteRepository.findByEmail("ana@email.com"))
-                .thenReturn(Optional.of(cliente));
+        mockMvc.perform(get("/api/contas")
+                        .with(user("ana@email.com").roles("CLIENTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
 
-        mockMvc.perform(get("/api/clientes/2/contas")
-                        .with(user("ana@email.com")))
+    @Test
+    void deveRetornar403QuandoClienteAcessaRotaDaAnalista() throws Exception {
+        mockMvc.perform(get("/api/analista/transacoes-retidas")
+                        .with(user("ana@email.com").roles("CLIENTE")))
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void devePermitirQueAnalistaListeTransacoesRetidas() throws Exception {
+        when(analiseService.listarRetidas()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/analista/transacoes-retidas")
+                        .with(user("carla@email.com").roles("ANALISTA")))
+                .andExpect(status().isOk());
+    }
 }
