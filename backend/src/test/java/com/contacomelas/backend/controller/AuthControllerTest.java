@@ -36,22 +36,22 @@ class AuthControllerTest {
 
     @Test
     void deveRealizarLoginComSucesso() throws Exception {
+
+        LoginResponse resposta = new LoginResponse("token-falso", "Bearer");
+
         when(authService.login(any(LoginRequest.class)))
-                .thenReturn(new LoginResponse("token-ficticio", "Bearer"));
-        String jsonLogin = """
-        {
-            "email": "teste@email.com",
-            "senha": "123456"
-        }
-        """;
+                .thenReturn(resposta);
 
         mockMvc.perform(post("/api/auth/login")
-                        .with(csrf())
-                        .contentType(APPLICATION_JSON)
-                        .content(jsonLogin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "email": "maria@email.com",
+                                    "senha": "Senha123"
+                                }
+                                """))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("token-ficticio"))
+                .andExpect(jsonPath("$.token").value("token-falso"))
                 .andExpect(jsonPath("$.tipo").value("Bearer"));
     }
-
 }
