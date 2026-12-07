@@ -1,7 +1,7 @@
 package com.contacomelas.backend.controller;
 
 import org.springframework.context.annotation.Import;
-import com.contacomelas.backend.security.SecurityConfig;
+import com.contacomelas.backend.config.SecurityConfig;
 import com.contacomelas.backend.dto.LoginRequest;
 import com.contacomelas.backend.dto.LoginResponse;
 import com.contacomelas.backend.service.AuthService;
