@@ -34,7 +34,7 @@ public class FraudeClient {
             FraudeResponse resposta = restClient.post()
                     .uri("/prever")
                     .body(pedido)
-                    .retireve()
+                    .retrieve()
                     .body(FraudeResponse.class);
             return Optional.ofNullable(resposta);
 
