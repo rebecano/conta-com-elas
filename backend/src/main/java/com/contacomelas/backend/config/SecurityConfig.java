@@ -1,4 +1,3 @@
-
 package com.contacomelas.backend.security;
 
 import lombok.RequiredArgsConstructor;
@@ -56,6 +55,12 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/auth/cadastro",
                                 "/api/auth/login"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
                         ).permitAll()
 
                         .requestMatchers("/api/contas/**").hasRole("CLIENTE")
