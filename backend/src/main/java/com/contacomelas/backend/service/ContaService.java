@@ -11,7 +11,8 @@ import com.contacomelas.backend.repository.ContaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.contacomelas.backend.repository.ClienteRepository;
 import java.util.List;
 import java.util.Random;
 
@@ -21,9 +22,11 @@ public class ContaService {
 
     private final ContaRepository contaRepository;
     private final ClienteService clienteService;
+    private final ClienteRepository clienteRepository;
 
     @Transactional
     public ContaResponse abrirConta(Long clienteId, ContaRequest request) {
+        validarTitularidade(clienteId);
         Cliente cliente = clienteService.buscarPorId(clienteId);
         if (contaRepository.existsByClienteIdAndTipo(clienteId, request.tipo())) {
             throw new RegraNegocioException("A cliente já possui uma conta deste tipo");
@@ -39,6 +42,7 @@ public class ContaService {
     }
 
     public List<ContaResponse> listarDaCliente(Long clienteId) {
+        validarTitularidade(clienteId);
         return contaRepository.findByClienteId(clienteId)
                 .stream().map(conta -> ContaResponse.from(conta)).toList();
     }
@@ -59,6 +63,25 @@ public class ContaService {
             numero = String.valueOf(100000 + new Random().nextInt(900000));
         } while (contaRepository.existsByNumero(numero));
         return numero;
+    }
+
+    private Cliente buscarClienteAutenticada() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        return clienteRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RecursoNaoEncontradoException("Cliente não encontrada"));
+    }
+
+    private void validarTitularidade(Long clienteId) {
+        Cliente clienteAutenticada = buscarClienteAutenticada();
+
+        if (!clienteAutenticada.getId().equals(clienteId)) {
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Você não tem permissão para acessar esta conta");
+        }
     }
 }
 
