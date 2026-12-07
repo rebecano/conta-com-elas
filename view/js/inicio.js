@@ -8,7 +8,6 @@ document.getElementById("ic-cofre").innerHTML = Icones.cofre;
 document.getElementById("ic-depositar").innerHTML = Icones.depositar;
 document.getElementById("ic-receber").innerHTML = Icones.receber;
 document.getElementById("ic-assistente").innerHTML = Icones.assistente;
-if (sessao) document.getElementById("email-cliente").textContent = sessao.email;
 
 const avisoPagina = document.getElementById("aviso-pagina");
 let contas = { corrente: null, cofre: null };
@@ -69,7 +68,7 @@ function renderizarSaldos() {
         cofre.innerHTML = `
             <h2>Cofre Delas</h2>
             <p class="texto-secundario">Guarde a sua reserva com uma proteção extra: resgates grandes levam 24 horas, tempo para perceber um golpe.</p>
-            <button type="button" class="botao" data-abrir="POUPANCA">Abrir meu Cofre</button>`;
+            <a class="botao" href="cofre.html">Conhecer o Cofre</a>`;
     }
 
     document.querySelectorAll("[data-abrir]").forEach(botao =>
@@ -83,6 +82,21 @@ async function abrirConta(botao, tipo) {
         await carregar();
     } catch (erro) {
         mostrarAviso(avisoPagina, erro.message);
+    }
+}
+
+// ---------- Saudação com o primeiro nome ----------
+
+async function carregarSaudacao() {
+    try {
+        const cliente = await Api.eu();
+        const primeiroNome = (cliente.nome || "").trim().split(/\s+/)[0];
+        if (primeiroNome) {
+            document.getElementById("saudacao").innerHTML =
+                `Olá, ${escaparHtml(primeiroNome)}<span class="ponto">.</span>`;
+        }
+    } catch {
+        // se falhar, fica só "Olá."
     }
 }
 
@@ -153,4 +167,7 @@ formDeposito.addEventListener("submit", async evento => {
 });
 
 atualizarOlho();
-if (sessao) carregar();
+if (sessao) {
+    carregarSaudacao();
+    carregar();
+}

@@ -742,3 +742,73 @@ dialog form { gap: 16px; }
 
 /* Balões da assistente com o símbolo da marca */
 .balao-assistente { position: relative; }
+
+/* =========================================================
+   Apresentação do Cofre Delas (passo a passo antes de abrir)
+   ========================================================= */
+
+.pilha { display: flex; flex-direction: column; gap: 28px; }
+
+.apresentacao { display: flex; flex-direction: column; gap: 20px; padding-top: 8px; }
+
+.apresentacao-cartao {
+    position: relative;
+    overflow: hidden;
+    background: var(--agua);
+    border-radius: 32px;
+    padding: 32px 24px 36px;
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.apresentacao-cartao::after {
+    content: "";
+    position: absolute;
+    right: -70px;
+    bottom: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 30px solid rgba(63, 74, 160, 0.10);
+    pointer-events: none;
+}
+
+.apresentacao-cartao > * { position: relative; z-index: 1; }
+.apresentacao-cartao h1 { font-size: 2rem; max-width: 14ch; }
+.apresentacao-texto { color: #26404A; font-size: 1.05rem; max-width: 36ch; }
+.apresentacao-passo { font-size: 0.85rem; font-weight: 700; color: var(--indigo); letter-spacing: 0.02em; margin-top: 12px; }
+
+.simbolo-grande { width: 76px; height: 76px; border-radius: 24px; }
+.simbolo-grande svg { width: 52px; height: 52px; }
+
+.pontos-passo { display: flex; justify-content: center; gap: 8px; }
+.pontos-passo span { width: 8px; height: 8px; border-radius: 999px; background: var(--borda); transition: width 0.2s, background 0.2s; }
+.pontos-passo span.ativo { width: 28px; background: var(--indigo); }
+
+.link-discreto {
+    align-self: center;
+    background: none;
+    border: none;
+    color: var(--cinza);
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 8px;
+}
+
+.botao-ajuda { font-size: 1.1rem; font-weight: 800; background: rgba(255, 255, 255, 0.55); }
+
+@media (min-width: 900px) {
+    .apresentacao { max-width: 560px; }
+    .apresentacao-cartao { padding: 44px 40px; min-height: 420px; }
+    .apresentacao-cartao h1 { font-size: 2.4rem; }
+}
+
+/* Títulos que recebem foco por código (para leitores de tela) não mostram contorno */
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+.hero-topo h1 { font-size: 1.8rem; }
+@media (min-width: 900px) { .hero-topo h1 { font-size: 2.6rem; } }
+.apresentacao-cartao { min-height: 420px; }
