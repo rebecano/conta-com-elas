@@ -68,6 +68,10 @@ public class TransacaoService {
         Cliente cliente = authService.clienteLogado();
         contaService.validarPropriedade(conta, cliente);
 
+        if (conta.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException("Para sacar do Cofre Delas, faça primeiro o resgate para a conta corrente.");
+        }
+
         contaService.validarContaAtiva(conta);
 
         BigDecimal saldoAntes = conta.getSaldo();
@@ -125,14 +129,17 @@ public class TransacaoService {
         Cliente cliente = authService.clienteLogado();
         contaService.validarPropriedade(origem, cliente);
 
+        if (origem.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException("Para tirar dinheiro do Cofre Delas, use o resgate.");
+        }
+
         Conta destino = contaRepository.findByNumero(request.numeroContaDestino())
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Conta de destino não encontrada"));
 
         // RN06: não pode transferir para a própria conta
         if (origem.getId().equals(destino.getId())) {
-            throw new RegraNegocioException(
-                    "A conta de destino deve ser diferente da origem");
+            throw new RegraNegocioException("A conta de destino deve ser diferente da origem");
         }
 
         // RN07: conta bloqueada não envia nem recebe
