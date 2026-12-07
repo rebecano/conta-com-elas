@@ -11,8 +11,6 @@ import com.contacomelas.backend.repository.ContaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.core.context.SecurityContextHolder;
-import com.contacomelas.backend.repository.ClienteRepository;
 import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 import java.util.Random;
@@ -22,15 +20,14 @@ import java.util.Random;
 public class ContaService {
 
     private final ContaRepository contaRepository;
-    private final ClienteService clienteService;
-    private final ClienteRepository clienteRepository;
 
     @Transactional
-    public ContaResponse abrirConta(Long clienteId, ContaRequest request) {
-        validarTitularidade(clienteId);
-        Cliente cliente = clienteService.buscarPorId(clienteId);
-        if (contaRepository.existsByClienteIdAndTipo(clienteId, request.tipo())) {
-            throw new RegraNegocioException("A cliente já possui uma conta deste tipo");
+    public ContaResponse abrirConta(Cliente cliente, ContaRequest request) {
+
+        if (contaRepository.existsByClienteIdAndTipo(
+                cliente.getId(), request.tipo())) {
+            throw new RegraNegocioException(
+                    "A cliente já possui uma conta deste tipo");
         }
 
         Conta conta = new Conta();
@@ -42,10 +39,11 @@ public class ContaService {
         return ContaResponse.from(contaSalva);
     }
 
-    public List<ContaResponse> listarDaCliente(Long clienteId) {
-        validarTitularidade(clienteId);
-        return contaRepository.findByClienteId(clienteId)
-                .stream().map(conta -> ContaResponse.from(conta)).toList();
+    public List<ContaResponse> listarDaCliente(Cliente cliente) {
+        return contaRepository.findByClienteId(cliente.getId())
+                .stream()
+                .map(ContaResponse::from)
+                .toList();
     }
 
     public Conta buscarPorId(Long id) {
@@ -69,26 +67,6 @@ public class ContaService {
 
         return numero;
     }
-
-    private Cliente buscarClienteAutenticada() {
-        String email = SecurityContextHolder.getContext()
-                .getAuthentication()
-                .getName();
-
-        return clienteRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new RecursoNaoEncontradoException("Cliente não encontrada"));
-    }
-
-    private void validarTitularidade(Long clienteId) {
-        Cliente clienteAutenticada = buscarClienteAutenticada();
-
-        if (!clienteAutenticada.getId().equals(clienteId)) {
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "Você não tem permissão para acessar esta conta");
-        }
-    }
-}
 
     public void validarPropriedade(Conta conta, Cliente cliente) {
         if (!conta.getCliente().getId().equals(cliente.getId())) {
