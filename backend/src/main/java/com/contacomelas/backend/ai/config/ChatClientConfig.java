@@ -8,8 +8,14 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @Configuration
+@ConditionalOnProperty(
+        name = "app.ai.enabled",
+        havingValue = "true",
+        matchIfMissing = false
+)
 public class ChatClientConfig {
 
     @Bean

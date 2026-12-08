@@ -6,8 +6,14 @@ import com.contacomelas.backend.ai.service.LiaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 @RestController
+@ConditionalOnProperty(
+        name = "app.ai.enabled",
+        havingValue = "true",
+        matchIfMissing = false
+)
 @RequestMapping("/api/chat")
 @RequiredArgsConstructor
 public class ChatController {
