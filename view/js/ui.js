@@ -13,6 +13,8 @@ const Icones = {
     receber: `<svg viewBox="0 0 24 24" ${tracoSvg}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>`,
     assistente: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>`,
     analise: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    seguranca: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    rosto: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10h.01M15 10h.01"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>`,
     sair: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>`,
     olho: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
     olhoFechado: `<svg viewBox="0 0 24 24" ${tracoSvg}><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`,
@@ -163,7 +165,13 @@ function montarEstrutura(paginaAtual, perfil) {
     const textoMaior = aplicarPreferenciaTexto();
 
     // Os botões "Aa" (texto maior) e "Sair" aparecem no topo (celular) e no rodapé do menu (computador)
-    const botoesAcao = `
+    const linkSeguranca = perfil === "CLIENTE" ? `
+        <a class="botao-icone ${paginaAtual === "seguranca" ? "ativo" : ""}" href="seguranca.html" title="Segurança"
+           ${paginaAtual === "seguranca" ? 'aria-current="page"' : ""}>
+            ${Icones.seguranca}<span class="so-leitor">Segurança</span>
+        </a>` : "";
+
+    const botoesAcao = linkSeguranca + `
         <button type="button" class="botao-icone acao-texto" aria-pressed="${textoMaior}" title="Aumentar o texto">
             <span aria-hidden="true">Aa</span><span class="so-leitor">Aumentar o tamanho do texto</span>
         </button>
@@ -187,6 +195,7 @@ function montarEstrutura(paginaAtual, perfil) {
                     </li>`).join("")}
             </ul>
             <div class="menu-rodape">
+                ${perfil === "CLIENTE" ? `<a href="seguranca.html" ${paginaAtual === "seguranca" ? 'aria-current="page"' : ""}>${Icones.seguranca}<span>Segurança</span></a>` : ""}
                 <button type="button" class="acao-texto" aria-pressed="${textoMaior}">
                     <span aria-hidden="true" class="icone-aa">Aa</span>
                     <span>Texto maior</span>

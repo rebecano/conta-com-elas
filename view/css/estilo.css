@@ -812,3 +812,53 @@ dialog form { gap: 16px; }
 .hero-topo h1 { font-size: 1.8rem; }
 @media (min-width: 900px) { .hero-topo h1 { font-size: 2.6rem; } }
 .apresentacao-cartao { min-height: 420px; }
+
+/* =========================================================
+   Biometria facial
+   ========================================================= */
+
+.dialogo-camera { width: min(480px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 14px; }
+.dialogo-camera:not([open]) { display: none; }
+
+.camera {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--indigo-profundo);
+}
+
+/* Espelha a imagem, como um espelho de verdade */
+.camera video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+.camera-moldura {
+    position: absolute;
+    inset: 12% 28%;
+    border: 3px solid var(--amarelo);
+    border-radius: 50%;
+    box-shadow: 0 0 0 999px rgba(35, 42, 102, 0.35);
+    pointer-events: none;
+}
+
+.camera-status { font-weight: 600; color: var(--indigo-profundo); min-height: 1.5em; }
+
+.botao-icone.ativo { background: var(--indigo); color: var(--branco); }
+a.botao-icone { text-decoration: none; }
+.menu-rodape a { display: flex; align-items: center; gap: 14px; padding: 12px 14px; color: var(--cinza); text-decoration: none; border-radius: 14px; font-weight: 600; }
+.menu-rodape a:hover { background: var(--nevoa); color: var(--tinta); }
+.menu-rodape a[aria-current="page"] { background: var(--indigo); color: var(--branco); }
+
+.consentimento {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px;
+    background: var(--nevoa);
+    border-radius: 18px;
+    font-size: 0.92rem;
+}
+
+.consentimento input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--indigo); }
+
+.lista-passos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--cinza); }

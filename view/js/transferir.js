@@ -15,6 +15,7 @@ const avisoRevisao = document.getElementById("aviso-revisao");
 
 let contaCorrente = null;
 let pedido = null;
+let ultimaTransacao = null;
 
 form.categoria.innerHTML = Categorias
     .map(([valor, nome]) => `<option value="${valor}">${nome}</option>`).join("");
@@ -95,7 +96,7 @@ const Resultados = {
     RETIDA: {
         icone: "relogio",
         titulo: "Transferência em análise",
-        texto: "Por segurança, essa transferência precisa ser verificada. O valor ficou reservado e não pode ser usado em outra operação até a verificação.",
+        texto: "Por segurança, essa transferência precisa ser verificada pela nossa equipe. O valor ficou reservado e não pode ser usado em outra operação até a verificação.",
         aviso: ["alerta", "Se você não reconhece essa transferência, não confirme e fale com a gente."]
     },
     BLOQUEADA: {
@@ -107,6 +108,7 @@ const Resultados = {
 };
 
 function mostrarResultado(t) {
+    ultimaTransacao = t;
     const info = Resultados[t.status] || Resultados.RETIDA;
 
     passos.resultado.className = `bloco bloco-branco resultado resultado-${t.status}`;
@@ -124,13 +126,47 @@ function mostrarResultado(t) {
     if (info.aviso) mostrarAviso(aviso, info.aviso[1], info.aviso[0]);
     else limparAviso(aviso);
 
-    // Lugar da biometria (Frente 5): confirmação da transação retida
+    // Biometria (RN10): o botão só aparece para quem já tem o rosto cadastrado.
+    // Para quem não tem, nada é mencionado: não ensinamos o caminho a quem invadiu a conta.
     const retida = t.status === "RETIDA";
-    document.getElementById("botao-biometria").classList.toggle("escondido", !retida);
-    document.getElementById("dica-biometria").classList.toggle("escondido", !retida);
+    document.getElementById("botao-biometria").classList.add("escondido");
+    document.getElementById("dica-biometria").classList.add("escondido");
+    if (retida) mostrarOpcaoBiometria();
 
     mostrarPasso("resultado", "titulo-resultado");
 }
+
+// ---------- Confirmar com o rosto (RN10) ----------
+
+async function mostrarOpcaoBiometria() {
+    try {
+        const { cadastrada } = await Api.statusBiometria();
+        document.getElementById("botao-biometria").classList.toggle("escondido", !cadastrada);
+        document.getElementById("dica-biometria").classList.toggle("escondido", !cadastrada);
+    } catch {
+        // sem a biometria, a transferência simplesmente segue para a análise
+    }
+}
+
+document.getElementById("botao-biometria").addEventListener("click", async evento => {
+    const aviso = document.getElementById("resultado-aviso");
+    const botao = evento.currentTarget;
+
+    try {
+        const descritor = await Biometria.capturarComJanela(
+            "Confirmar que foi você",
+            "Olhe para a câmera para liberar esta transferência."
+        );
+        if (!descritor) return;
+
+        const transacao = await comBotaoOcupado(botao, "Confirmando...",
+            () => Api.confirmarComBiometria(ultimaTransacao.id, descritor));
+        mostrarResultado(transacao);
+        mostrarAviso(document.getElementById("resultado-aviso"), "Rosto reconhecido. Transferência liberada.", "sucesso");
+    } catch (erro) {
+        mostrarAviso(aviso, erro.message, "erro");
+    }
+});
 
 document.getElementById("botao-nova").addEventListener("click", async () => {
     form.reset();

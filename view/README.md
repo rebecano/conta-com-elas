@@ -24,6 +24,7 @@ O endereço da API fica no topo de `js/api.js` (`API_URL`).
 | `cofre.html` | Cofre Delas: guardar, resgatar e cancelar resgate agendado | CLIENTE |
 | `receber.html` | QR code e número da conta para receber | CLIENTE |
 | `chat.html` | Assistente | CLIENTE |
+| `seguranca.html` | Cadastrar e apagar o reconhecimento facial (com consentimento) | CLIENTE |
 | `analista.html` | Liberar ou recusar transações retidas | ANALISTA |
 
 ## Organização
@@ -33,6 +34,7 @@ view/
 ├── css/estilo.css   → cores, tipografia e componentes
 ├── js/api.js        → todas as chamadas à API e a sessão (token)
 ├── js/ui.js         → ícones, formatação, menu e peças comuns
+├── js/biometria.js  → câmera e face-api.js (rosto → 128 números)
 ├── js/<tela>.js     → comportamento de cada tela
 └── img/             → logos (colorida e branca), ícone e favicon
 ```
@@ -60,3 +62,11 @@ view/
   (mostrar o número ensinaria um golpista a ajustar o valor até passar)
 - Textos vindos da API e do chat são inseridos como texto, nunca como HTML
 - Sessão vencida (401) leva de volta ao login
+
+## Biometria facial (protótipo)
+
+- O face-api.js roda no navegador e transforma o rosto em 128 números; a imagem nunca é enviada
+- O cadastro exige consentimento e fica em **Segurança**; o rosto só vale depois de uma carência (24h), para que quem invadir a conta não consiga cadastrar o próprio rosto e liberar transferências
+- Na transferência retida, o botão só aparece para quem já tem o rosto cadastrado (nada é sugerido a quem não tem)
+- "Confirmar que fui eu" abre a câmera e envia os números para a API comparar
+- A câmera só funciona em `localhost` ou `https`

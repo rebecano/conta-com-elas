@@ -13,6 +13,7 @@ import com.contacomelas.backend.repository.ClienteRepository;
 import com.contacomelas.backend.repository.ContaRepository;
 import com.contacomelas.backend.repository.TransacaoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,10 @@ import java.util.stream.Collectors;
  * O navegador transforma o rosto em 128 números (descritor do face-api.js).
  * Guardamos só esses números, nunca a foto. Para confirmar, comparamos o descritor
  * novo com o guardado pela distância euclidiana: quanto menor, mais parecidos.
+ *
+ * Proteção contra invasão de conta: o rosto só vale para transações feitas depois de um
+ * período de carência a partir do cadastro (padrão: 24h). Assim, quem invadir a conta e
+ * cadastrar o próprio rosto não consegue liberar transferências na hora.
  *
  * Limitação conhecida: não há prova de vida, então uma foto da cliente poderia passar.
  */
@@ -43,10 +48,14 @@ public class BiometriaService {
     private final ContaService contaService;
     private final AuthService authService;
 
+    @Value("${biometria.carencia-minutos}")
+    private long carenciaMinutos;
+
     @Transactional
     public BiometriaStatusResponse cadastrar(BiometriaRequest request) {
         Cliente cliente = authService.clienteLogado();
         cliente.setBiometriaFacial(paraTexto(request.descritor()));
+        cliente.setBiometriaCadastradaEm(LocalDateTime.now());
         clienteRepository.save(cliente);
         return new BiometriaStatusResponse(true);
     }
@@ -61,6 +70,7 @@ public class BiometriaService {
     public void remover() {
         Cliente cliente = authService.clienteLogado();
         cliente.setBiometriaFacial(null);
+        cliente.setBiometriaCadastradaEm(null);
         clienteRepository.save(cliente);
     }
 
@@ -78,9 +88,11 @@ public class BiometriaService {
             throw new RegraNegocioException("Só é possível confirmar uma transação em análise");
         }
 
-        if (cliente.getBiometriaFacial() == null) {
+        // Sem cadastro, ou cadastro recente demais para esta transação: segue para a analista.
+        // A mensagem é neutra de propósito, para não ensinar o caminho a quem invadiu a conta.
+        if (!biometriaValidaPara(cliente, transacao)) {
             throw new RegraNegocioException(
-                    "Cadastre o reconhecimento facial antes de confirmar transações");
+                    "Esta transferência não pode ser confirmada agora. Ela será analisada pela nossa equipe.");
         }
 
         // Rosto diferente: a transação continua retida para a analista (não pune a cliente por foto ruim)
@@ -100,6 +112,14 @@ public class BiometriaService {
         transacao.setMotivo("Confirmada pela cliente com reconhecimento facial");
 
         return TransacaoResponse.from(transacaoRepository.save(transacao));
+    }
+
+    private boolean biometriaValidaPara(Cliente cliente, Transacao transacao) {
+        if (cliente.getBiometriaFacial() == null || cliente.getBiometriaCadastradaEm() == null) {
+            return false;
+        }
+        LocalDateTime passaAValer = cliente.getBiometriaCadastradaEm().plusMinutes(carenciaMinutos);
+        return !passaAValer.isAfter(transacao.getDataHora());
     }
 
     private boolean mesmaPessoa(String salvo, List<Double> novo) {

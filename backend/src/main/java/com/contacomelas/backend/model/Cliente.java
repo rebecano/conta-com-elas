@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -49,5 +50,8 @@ public class Cliente {
 
     @Column(length = 4000)
     private String biometriaFacial;
+
+    // Quando o rosto foi cadastrado: a biometria só vale depois de um período de carência
+    private LocalDateTime biometriaCadastradaEm;
 
 }
