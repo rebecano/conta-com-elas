@@ -29,22 +29,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        System.out.println(">>> JWT FILTER FOI EXECUTADO <<<");
-
         String authorization = request.getHeader("Authorization");
 
         if (authorization != null && authorization.startsWith("Bearer ")) {
 
             String token = authorization.substring(7);
 
-            System.out.println("JWT recebido: " + !token.isBlank());
-            System.out.println("JWT válido: " + jwtService.tokenValido(token));
-
             if (jwtService.tokenValido(token)) {
 
                 String email = jwtService.extrairEmail(token);
                 String perfil = jwtService.extrairPerfil(token);
-                System.out.println("Perfil extraído: " + perfil);
 
                 var autenticacao = new UsernamePasswordAuthenticationToken(
                         email,
@@ -53,8 +47,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 );
 
                 SecurityContextHolder.getContext().setAuthentication(autenticacao);
-                System.out.println("Autenticação criada: "
-                        + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
             }
         }
 

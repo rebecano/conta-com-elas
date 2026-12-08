@@ -35,12 +35,18 @@ public class TransacaoService {
     private final FraudeClient fraudeClient;
     private final AuthService authService;
 
+    private static final BigDecimal LIMITE_DIARIO = new BigDecimal("5000.00");
+
     @Transactional
     public TransacaoResponse depositar(MovimentacaoRequest request) {
         Conta conta = contaService.buscarPorId(request.contaId());
 
         Cliente cliente = authService.clienteLogado();
         contaService.validarPropriedade(conta, cliente);
+
+        if (conta.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException("Para colocar dinheiro no Cofre Delas, use a opção Guardar.");
+        }
 
         contaService.validarContaAtiva(conta);
 
@@ -79,6 +85,9 @@ public class TransacaoService {
             throw new RegraNegocioException("Saldo insuficiente");
         }
 
+        // RN08: o saque também conta no limite diário (senão seria um jeito de esvaziar a conta sem limite)
+        validarLimiteDiario(conta.getId(), request.valor());
+
         conta.setSaldo(saldoAntes.subtract(request.valor()));
         contaRepository.save(conta);
 
@@ -110,8 +119,9 @@ public class TransacaoService {
         Cliente cliente = authService.clienteLogado();
         contaService.validarPropriedade(conta, cliente);
 
+        // Enviadas e recebidas pela conta
         List<Transacao> transacoes =
-                transacaoRepository.findTop10ByContaOrigemIdOrderByDataHoraDesc(contaId);
+                transacaoRepository.findTop10ByContaOrigemIdOrContaDestinoIdOrderByDataHoraDesc(contaId, contaId);
 
         List<TransacaoResponse> resposta = new ArrayList<>();
 
@@ -137,6 +147,12 @@ public class TransacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Conta de destino não encontrada"));
 
+        // O Cofre Delas só recebe dinheiro pelo "guardar" da própria titular
+        if (destino.getTipo() == TipoConta.POUPANCA) {
+            throw new RegraNegocioException(
+                    "Não é possível transferir para um Cofre Delas. Para guardar dinheiro no seu Cofre, use a opção Guardar.");
+        }
+
         // RN06: não pode transferir para a própria conta
         if (origem.getId().equals(destino.getId())) {
             throw new RegraNegocioException("A conta de destino deve ser diferente da origem");
@@ -152,14 +168,8 @@ public class TransacaoService {
             throw new RegraNegocioException("Saldo insuficiente");
         }
 
-        // RN08: limite diário de R$ 5.000 em transferências
-        BigDecimal totalHoje = somarTransferenciasDeHoje(origem.getId());
-        BigDecimal limiteDiario = new BigDecimal("5000");
-
-        if (totalHoje.add(request.valor()).compareTo(limiteDiario) > 0) {
-            throw new RegraNegocioException(
-                    "Limite diário de transferência atingido");
-        }
+        // RN08: limite diário de R$ 5.000 em saídas (transferências e saques)
+        validarLimiteDiario(origem.getId(), request.valor());
 
         // RN09 a RN11: análise de fraude antes de mexer nos saldos
         String categoria = request.categoria();
@@ -245,13 +255,24 @@ public class TransacaoService {
         );
     }
 
-    private BigDecimal somarTransferenciasDeHoje(Long contaId) {
+    private void validarLimiteDiario(Long contaId, BigDecimal valor) {
+        if (somarSaidasDeHoje(contaId).add(valor).compareTo(LIMITE_DIARIO) > 0) {
+            throw new RegraNegocioException(
+                    "Limite diário de R$ 5.000,00 em transferências e saques atingido");
+        }
+    }
+
+    // Soma as saídas do dia: concluídas e também as retidas, porque o valor delas já está reservado
+    // e pode ser liberado depois (sem isso, várias transferências retidas furariam o limite)
+    private BigDecimal somarSaidasDeHoje(Long contaId) {
         LocalDateTime inicioDoDia = LocalDate.now().atStartOfDay();
         List<Transacao> transacoes = transacaoRepository.findByContaOrigemIdAndDataHoraAfter(contaId, inicioDoDia);
 
         BigDecimal total = BigDecimal.ZERO;
         for (Transacao t : transacoes) {
-            if (t.getTipo() == TipoTransacao.TRANSFERENCIA && t.getStatus() == StatusTransacao.CONCLUIDA) {
+            boolean saida = t.getTipo() == TipoTransacao.TRANSFERENCIA || t.getTipo() == TipoTransacao.SAQUE;
+            boolean contaNoLimite = t.getStatus() == StatusTransacao.CONCLUIDA || t.getStatus() == StatusTransacao.RETIDA;
+            if (saida && contaNoLimite) {
                 total = total.add(t.getValor());
             }
         }

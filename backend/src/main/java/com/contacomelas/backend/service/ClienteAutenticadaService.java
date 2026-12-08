@@ -1,6 +1,7 @@
 
 package com.contacomelas.backend.service;
 
+import com.contacomelas.backend.exception.CredenciaisInvalidasException;
 import com.contacomelas.backend.exception.RecursoNaoEncontradoException;
 import com.contacomelas.backend.model.Cliente;
 import com.contacomelas.backend.repository.ClienteRepository;
@@ -24,7 +25,7 @@ public class ClienteAutenticadaService {
                 || !authentication.isAuthenticated()
                 || authentication.getName() == null
                 || authentication.getName().equals("anonymousUser")) {
-            throw new IllegalStateException("Usuária não autenticada.");
+            throw new CredenciaisInvalidasException();
         }
 
         String email = authentication.getName();

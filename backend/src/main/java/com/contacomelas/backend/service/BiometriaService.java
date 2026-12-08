@@ -42,6 +42,9 @@ public class BiometriaService {
     // Abaixo deste valor, os dois rostos são considerados da mesma pessoa (valor usual do face-api.js)
     private static final double LIMITE_DISTANCIA = 0.6;
 
+    // Depois de 3 rostos não reconhecidos na mesma transação, só a analista pode liberar
+    private static final int MAXIMO_TENTATIVAS = 3;
+
     private final ClienteRepository clienteRepository;
     private final TransacaoRepository transacaoRepository;
     private final ContaRepository contaRepository;
@@ -74,8 +77,9 @@ public class BiometriaService {
         clienteRepository.save(cliente);
     }
 
-    // RN10: a cliente confirma com o rosto uma transferência retida
-    @Transactional
+    // RN10: a cliente confirma com o rosto uma transferência retida.
+    // noRollbackFor: a tentativa errada precisa ficar registrada mesmo com a mensagem de erro.
+    @Transactional(noRollbackFor = RegraNegocioException.class)
     public TransacaoResponse confirmarTransacao(Long transacaoId, List<Double> descritor) {
         Cliente cliente = authService.clienteLogado();
 
@@ -95,8 +99,16 @@ public class BiometriaService {
                     "Esta transferência não pode ser confirmada agora. Ela será analisada pela nossa equipe.");
         }
 
+        int tentativas = transacao.getTentativasBiometria() == null ? 0 : transacao.getTentativasBiometria();
+        if (tentativas >= MAXIMO_TENTATIVAS) {
+            throw new RegraNegocioException(
+                    "Limite de tentativas atingido. A transferência será analisada pela nossa equipe.");
+        }
+
         // Rosto diferente: a transação continua retida para a analista (não pune a cliente por foto ruim)
         if (!mesmaPessoa(cliente.getBiometriaFacial(), descritor)) {
+            transacao.setTentativasBiometria(tentativas + 1);
+            transacaoRepository.save(transacao);
             throw new RegraNegocioException(
                     "Rosto não reconhecido. A transação continua em análise pela equipe de segurança.");
         }

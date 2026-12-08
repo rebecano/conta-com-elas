@@ -62,11 +62,17 @@ public class JwtService {
         }
     }
 
+    // Confere o segredo ao subir a aplicação: se estiver errado, avisa logo, com uma mensagem clara
     @PostConstruct
     public void verificarChave() {
-        System.out.println("JWT secret configurada: " + (secret != null && !secret.isBlank()));
-        System.out.println("Tamanho da chave decodificada: "
-                + Decoders.BASE64.decode(secret).length);
+        try {
+            if (Decoders.BASE64.decode(secret).length < 32) {
+                throw new IllegalStateException("curto demais");
+            }
+        } catch (RuntimeException e) {
+            throw new IllegalStateException(
+                    "JWT_SECRET inválido: use um texto Base64 de pelo menos 32 bytes (veja o .env.example).", e);
+        }
     }
 
 }

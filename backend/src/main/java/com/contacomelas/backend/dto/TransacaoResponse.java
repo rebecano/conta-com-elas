@@ -22,7 +22,17 @@ public record TransacaoResponse(
         String numeroContaOrigem,
         String numeroContaDestino
 ) {
+    // Para a cliente: sem a probabilidade de fraude (mostrar o número ensinaria um golpista a escapar do modelo)
     public static TransacaoResponse from(Transacao transacao) {
+        return montar(transacao, false);
+    }
+
+    // Para a analista: com a probabilidade de fraude
+    public static TransacaoResponse paraAnalise(Transacao transacao) {
+        return montar(transacao, true);
+    }
+
+    private static TransacaoResponse montar(Transacao transacao, boolean comProbabilidade) {
         String numeroDestino= null;
             if (transacao.getContaDestino() != null) {
                 numeroDestino = transacao.getContaDestino().getNumero();
@@ -36,7 +46,7 @@ public record TransacaoResponse(
                 transacao.getValor(),
                 transacao.getStatus(),
                 transacao.getMotivo(),
-                transacao.getProbabilidadeFraude(),
+                comProbabilidade ? transacao.getProbabilidadeFraude() : null,
                 transacao.getDataHora(),
                 transacao.getDataLiberacao(),
                 transacao.getContaOrigem().getNumero(),

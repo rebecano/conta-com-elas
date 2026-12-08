@@ -5,12 +5,14 @@ import com.contacomelas.backend.ai.dto.ChatRequest;
 import com.contacomelas.backend.ai.dto.ChatResponse;
 import com.contacomelas.backend.service.ClienteAutenticadaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.stereotype.Service;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
+@Slf4j
 @Service
 @ConditionalOnProperty(
         name = "app.ai.enabled",
@@ -31,7 +33,9 @@ public class LiaService {
                 .getId()
                 .toString();
 
-        String resposta = chatClient
+        String resposta;
+        try {
+            resposta = chatClient
                 .prompt()
                 .advisors(advisor -> advisor.param(
                         ChatMemory.CONVERSATION_ID,
@@ -40,6 +44,11 @@ public class LiaService {
                 .user(request.mensagem())
                 .call()
                 .content();
+        } catch (RuntimeException e) {
+            log.warn("Falha ao chamar o modelo de linguagem: {}", e.getMessage());
+            return new ChatResponse(
+                    "A Lia está indisponível agora. Tente de novo em instantes.");
+        }
 
         return new ChatResponse(resposta);
     }

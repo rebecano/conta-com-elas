@@ -25,10 +25,12 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse cadastrar(ClienteRequest request) {
+        String email = request.email().trim().toLowerCase();
+
         if (clienteRepository.existsByCpf(request.cpf())) {
             throw new ConflitoException("Já existe uma cliente com este CPF");
         }
-        if (clienteRepository.existsByEmail(request.email())) {
+        if (clienteRepository.existsByEmail(email)) {
             throw new ConflitoException("Já existe uma cliente com este e-mail");
         }
 
@@ -38,9 +40,9 @@ public class ClienteService {
         }
 
         Cliente cliente = new Cliente();
-        cliente.setNome(request.nome());
+        cliente.setNome(request.nome().trim());
         cliente.setCpf(request.cpf());
-        cliente.setEmail(request.email());
+        cliente.setEmail(email);
         cliente.setSenha(passwordEncoder.encode(request.senha()));
         cliente.setDataNascimento(request.dataNascimento());
         cliente.setPerfil(Perfil.CLIENTE);

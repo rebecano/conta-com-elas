@@ -62,4 +62,7 @@ public class Transacao {
     private String motivo;
 
     private LocalDateTime dataLiberacao;
+
+    // Tentativas de confirmação com o rosto (depois de 3, só a analista libera)
+    private Integer tentativasBiometria;
 }
