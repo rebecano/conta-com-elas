@@ -78,6 +78,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/analista/**").hasRole("ANALISTA")
                         .requestMatchers("/api/cofre/**").hasRole("CLIENTE")
 
+                        .requestMatchers("/api/chat/**").hasRole("CLIENTE")
                         .anyRequest().authenticated()
                 )
 

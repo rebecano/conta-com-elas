@@ -15,5 +15,9 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     List<Transacao> findByStatus(StatusTransacao status);
     boolean existsByContaOrigemIdAndStatus(Long contaId, StatusTransacao status);
     List<Transacao> findByStatusAndDataLiberacaoBefore(StatusTransacao status, LocalDateTime agora);
+    List<Transacao> findTop10ByContaOrigemIdOrContaDestinoIdOrderByDataHoraDesc(
+            Long contaOrigemId,
+            Long contaDestinoId
+    );
 
 }
