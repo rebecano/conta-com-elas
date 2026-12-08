@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3F4AA0">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+    <link rel="stylesheet" href="css/estilo.css">
+    <title>Início | Conta com Elas</title>
+</head>
+<body>
+    <a class="pular-conteudo" href="#principal">Pular para o conteúdo</a>
+
+    <div class="app">
+        <nav class="menu"></nav>
+        <header class="topo"></header>
+
+        <main id="principal" class="conteudo" tabindex="-1">
+            <div class="aviso" id="aviso-pagina" role="alert"></div>
+
+            <section class="bloco fundo-indigo destaque" aria-labelledby="saudacao">
+                <div class="card-titulo">
+                    <div>
+                        <h1 id="saudacao">Olá<span class="ponto">.</span></h1>
+                    </div>
+                    <button type="button" class="botao-icone" id="botao-olho" aria-pressed="false">
+                        <span id="icone-olho"></span><span class="so-leitor">Esconder saldos</span>
+                    </button>
+                </div>
+                <div id="corrente-conteudo" aria-live="polite">
+                    <p class="carregando">Carregando...</p>
+                </div>
+            </section>
+
+            <nav aria-label="Atalhos">
+                <div class="atalhos">
+                    <a class="atalho" href="transferir.html"><span class="icone" id="ic-transferir"></span>Transferir</a>
+                    <button type="button" class="atalho" id="botao-depositar"><span class="icone" id="ic-depositar"></span>Depositar</button>
+                    <a class="atalho" href="cofre.html"><span class="icone" id="ic-cofre"></span>Cofre</a>
+                    <a class="atalho" href="receber.html"><span class="icone" id="ic-receber"></span>Receber</a>
+                    <a class="atalho" href="chat.html"><span class="icone" id="ic-assistente"></span>Assistente</a>
+                </div>
+            </nav>
+
+            <section class="bloco fundo-agua" aria-label="Cofre Delas" id="cofre-conteudo" aria-live="polite">
+                <p class="carregando">Carregando...</p>
+            </section>
+
+            <a class="bloco bloco-branco linha-link escondido" href="seguranca.html" id="card-seguranca">
+                <span class="simbolo simbolo-pequeno" id="ic-seguranca"></span>
+                <span class="linha-link-texto">
+                    <strong>Ative o reconhecimento facial</strong>
+                    <span class="texto-secundario bloco-linha">Confirme com o rosto as transferências que pararem para análise.</span>
+                </span>
+                <span id="ic-seta-seguranca"></span>
+            </a>
+
+            <section class="secao" aria-labelledby="titulo-movimentacoes">
+                <div class="secao-titulo">
+                    <h2 id="titulo-movimentacoes">Últimas movimentações</h2>
+                </div>
+                <ul class="lista" id="lista-movimentacoes">
+                    <li class="carregando">Carregando...</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="dialogo-deposito" aria-labelledby="titulo-deposito">
+        <form id="form-deposito" novalidate>
+            <h2 id="titulo-deposito">Depositar<span class="ponto">.</span></h2>
+            <p class="texto-secundario">O valor entra no saldo da sua conta.</p>
+            <div class="campo campo-valor">
+                <label for="deposito-valor">Valor</label>
+                <input id="deposito-valor" name="valor" type="text" inputmode="decimal" placeholder="R$ 0,00" required>
+            </div>
+            <div class="aviso" id="aviso-deposito" role="alert"></div>
+            <div class="linha-botoes">
+                <button type="button" class="botao botao-secundario" id="cancelar-deposito">Cancelar</button>
+                <button type="submit" class="botao">Depositar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/inicio.js"></script>
+    <!-- VLibras: tradução do conteúdo para a Língua Brasileira de Sinais (governo federal) -->
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>if (window.VLibras) new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
+</body>
+</html>

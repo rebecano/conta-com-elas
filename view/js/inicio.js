@@ -100,6 +100,19 @@ async function carregarSaudacao() {
     }
 }
 
+// ---------- Convite para ativar o reconhecimento facial ----------
+
+async function carregarSeguranca() {
+    document.getElementById("ic-seguranca").innerHTML = Icones.rosto.replace('stroke="currentColor"', 'stroke="#FFFFFF"');
+    document.getElementById("ic-seta-seguranca").innerHTML = Icones.seta;
+    try {
+        const { cadastrada } = await Api.statusBiometria();
+        document.getElementById("card-seguranca").classList.toggle("escondido", cadastrada);
+    } catch {
+        // sem a rota de biometria, o convite simplesmente não aparece
+    }
+}
+
 // ---------- Carregamento ----------
 
 async function carregar() {
@@ -170,4 +183,5 @@ atualizarOlho();
 if (sessao) {
     carregarSaudacao();
     carregar();
+    carregarSeguranca();
 }
