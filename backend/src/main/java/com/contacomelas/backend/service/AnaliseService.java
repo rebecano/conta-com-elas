@@ -10,22 +10,26 @@ import com.contacomelas.backend.repository.ContaRepository;
 import com.contacomelas.backend.repository.TransacaoRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AnaliseService {
 
     private final TransacaoRepository transacaoRepository;
     private final ContaRepository contaRepository;
+    private final ContaService contaService;
 
     public List<TransacaoResponse> listarRetidas() {
         return transacaoRepository.findByStatus(StatusTransacao.RETIDA)
                 .stream()
-                .map(TransacaoResponse::from)
+                .map(TransacaoResponse::paraAnalise)
                 .toList();
     }
 
@@ -40,13 +44,18 @@ public class AnaliseService {
                     "Transação não possui conta de destino");
         }
 
+        // RN07: conta bloqueada não recebe
+        contaService.validarContaAtiva(destino);
+
         destino.setSaldo(destino.getSaldo().add(transacao.getValor()));
         contaRepository.save(destino);
 
         transacao.setStatus(StatusTransacao.CONCLUIDA);
         transacao.setDataLiberacao(LocalDateTime.now());
+        transacao.setMotivo("Liberada pela equipe de análise");
+        log.info("Auditoria: transação {} liberada por {}", id, analistaLogada());
 
-        return TransacaoResponse.from(
+        return TransacaoResponse.paraAnalise(
                 transacaoRepository.save(transacao));
     }
 
@@ -60,10 +69,15 @@ public class AnaliseService {
         contaRepository.save(origem);
 
         transacao.setStatus(StatusTransacao.CANCELADA);
-        transacao.setMotivo("Transferência recusada pelo analista");
+        transacao.setMotivo("Transferência recusada pela equipe de análise. O valor voltou para a sua conta.");
+        log.info("Auditoria: transação {} recusada por {}", id, analistaLogada());
 
-        return TransacaoResponse.from(
+        return TransacaoResponse.paraAnalise(
                 transacaoRepository.save(transacao));
+    }
+
+    private String analistaLogada() {
+        return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
     private Transacao buscarTransacaoRetida(Long id) {
