@@ -133,11 +133,17 @@ const Api = {
     liberarTransacao: id => requisicao("PUT", `/api/analista/transacoes/${id}/liberar`),
     recusarTransacao: id => requisicao("PUT", `/api/analista/transacoes/${id}/recusar`),
 
-    // Assistente
-    // TODO (Frente 4): ajustar a rota e os nomes dos campos quando o endpoint do chat estiver pronto.
-    // Esperado: POST /api/assistente/chat  { "mensagem": "..." }  ->  { "resposta": "..." }
+    // Biometria facial (o descritor são os 128 números gerados pelo face-api.js)
+    statusBiometria: () => requisicao("GET", "/api/biometria"),
+    cadastrarBiometria: (descritor, consentimento) =>
+        requisicao("POST", "/api/biometria", { descritor, consentimento }),
+    removerBiometria: () => requisicao("DELETE", "/api/biometria"),
+    confirmarComBiometria: (transacaoId, descritor) =>
+        requisicao("POST", `/api/biometria/transacoes/${transacaoId}/confirmar`, { descritor }),
+
+    // Assistente: POST /api/chat  { "mensagem": "..." }  ->  { "resposta": "..." }
     enviarMensagem: async texto => {
-        const dados = await requisicao("POST", "/api/assistente/chat", { mensagem: texto });
+        const dados = await requisicao("POST", "/api/chat", { mensagem: texto });
         return dados.resposta;
     }
 };
