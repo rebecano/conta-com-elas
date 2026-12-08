@@ -77,6 +77,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/transacoes/**").hasRole("CLIENTE")
                         .requestMatchers("/api/analista/**").hasRole("ANALISTA")
                         .requestMatchers("/api/cofre/**").hasRole("CLIENTE")
+                        .requestMatchers("/api/biometria/**").hasRole("CLIENTE")
 
                         .anyRequest().authenticated()
                 )
