@@ -18,10 +18,12 @@
         <nav class="menu"></nav>
         <header class="topo"></header>
 
-        <main id="principal" class="conteudo" tabindex="-1">
+        <main id="principal" class="conteudo conteudo-largo" tabindex="-1">
             <div class="aviso" id="aviso-pagina" role="alert"></div>
 
-            <section class="bloco fundo-indigo destaque" aria-labelledby="saudacao">
+            <div class="inicio-grade">
+            <div class="coluna">
+            <section class="bloco fundo-indigo destaque" data-desenho="marca" aria-labelledby="saudacao">
                 <div class="card-titulo">
                     <div>
                         <h1 id="saudacao">Olá<span class="ponto">.</span></h1>
@@ -57,6 +59,17 @@
                 </span>
                 <span id="ic-seta-seguranca"></span>
             </a>
+            </div>
+
+            <div class="coluna">
+            <section class="bloco bloco-branco dica-seguranca" aria-labelledby="titulo-dica">
+                <span class="dica-icone" id="ic-dica"></span>
+                <div class="dica-texto">
+                    <h2 id="titulo-dica" class="rotulo">Dica de segurança</h2>
+                    <p id="texto-dica" aria-live="polite"></p>
+                    <button type="button" class="link-discreto" id="proxima-dica">Ver outra dica</button>
+                </div>
+            </section>
 
             <section class="secao" aria-labelledby="titulo-movimentacoes">
                 <div class="secao-titulo">
@@ -66,6 +79,8 @@
                     <li class="carregando">Carregando...</li>
                 </ul>
             </section>
+            </div>
+            </div>
         </main>
     </div>
 

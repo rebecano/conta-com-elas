@@ -56,6 +56,11 @@
 
                 <div class="aviso" id="aviso-pagina" role="alert"></div>
 
+                <section class="bloco bloco-branco" aria-labelledby="titulo-resumo">
+                    <h2 id="titulo-resumo" class="rotulo">Resumo do mês</h2>
+                    <div class="resumo-mes" id="resumo-mes"></div>
+                </section>
+
                 <section class="bloco bloco-branco escondido" id="card-agendado" aria-labelledby="titulo-agendado" aria-live="polite">
                     <div class="card-titulo">
                         <h2 id="titulo-agendado">Resgate agendado</h2>
@@ -77,10 +82,10 @@
                                 <label for="valor-guardar">Quanto guardar</label>
                                 <input id="valor-guardar" name="valor" type="text" inputmode="decimal" placeholder="0,00"
                                        aria-describedby="dica-guardar" required>
-                                <span class="dica" id="dica-guardar">Sai do saldo da sua conta e entra no Cofre na hora.</span>
+                                <span class="dica" id="dica-guardar">O valor sai da sua conta digital e entra no Cofre na hora.</span>
                             </div>
                             <div class="aviso" id="aviso-guardar" role="alert"></div>
-                            <button type="submit" class="botao">Guardar no Cofre</button>
+                            <button type="submit" class="botao">Guardar</button>
                         </form>
                     </div>
 
@@ -99,7 +104,7 @@
                 </section>
 
                 <section class="secao" aria-labelledby="titulo-movimentacoes">
-                    <h2 id="titulo-movimentacoes">Resgates</h2>
+                    <h2 id="titulo-movimentacoes">Movimentações do Cofre</h2>
                     <ul class="lista" id="lista-movimentacoes">
                         <li class="carregando">Carregando...</li>
                     </ul>

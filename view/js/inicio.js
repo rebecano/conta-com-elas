@@ -60,7 +60,7 @@ function renderizarSaldos() {
                 <span class="linha-link-texto">
                     <span class="rotulo">Cofre Delas</span>
                     <span class="valor-medio bloco-linha">${valorSaldo(contas.cofre.saldo)}</span>
-                    <span class="texto-secundario">Guardado com proteção contra golpes</span>
+                    <span class="texto-secundario">Reserva com prazo de segurança para resgates</span>
                 </span>
                 ${Icones.seta}
             </a>`;
@@ -112,6 +112,32 @@ async function carregarSeguranca() {
         // sem a rota de biometria, o convite simplesmente não aparece
     }
 }
+
+// ---------- Dica de segurança ----------
+// Uma dica diferente a cada acesso; o botão mostra a próxima.
+
+const Dicas = [
+    "A Conta com Elas nunca liga pedindo para você transferir dinheiro, nem para uma \"conta de segurança\".",
+    "Pedido de dinheiro com urgência, mesmo de alguém conhecido? Ligue para a pessoa antes de transferir.",
+    "Nunca informe a sua senha ou códigos recebidos por SMS, nem para quem diz ser do banco.",
+    "Desconfie de ofertas boas demais: empréstimo fácil, prêmio inesperado ou investimento com lucro garantido.",
+    "Antes de confirmar uma transferência, confira o número da conta de quem vai receber.",
+    "Guarde a sua reserva no Cofre Delas: resgates grandes levam 24 horas, tempo para perceber um golpe.",
+    "Não clique em links recebidos por mensagem ou e-mail. Acesse a sua conta sempre pelo app."
+];
+
+let dicaAtual = Math.floor(Math.random() * Dicas.length);
+
+function mostrarDica() {
+    document.getElementById("texto-dica").textContent = Dicas[dicaAtual];
+}
+
+document.getElementById("ic-dica").innerHTML = Icones.seguranca;
+document.getElementById("proxima-dica").addEventListener("click", () => {
+    dicaAtual = (dicaAtual + 1) % Dicas.length;
+    mostrarDica();
+});
+mostrarDica();
 
 // ---------- Carregamento ----------
 
