@@ -116,7 +116,7 @@ const Biometria = {
                     await this.carregarModelos();
                     stream = await this.abrirCamera(video);
                     if (terminou) return this.fecharCamera(stream);
-                    status.textContent = "Posicione o rosto dentro do contorno e toque em Capturar.";
+                    status.textContent = "";
                     botaoCapturar.disabled = false;
                     botaoCapturar.focus();
                 } catch (erro) {
