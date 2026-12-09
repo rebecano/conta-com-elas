@@ -33,16 +33,12 @@ abas.forEach((aba, i) => {
 
 const PassosApresentacao = [
     {
-        titulo: "Sua reserva, longe da pressa.",
-        texto: "O Cofre Delas é um espaço separado dentro da sua conta para guardar a sua reserva. Guardar é na hora e você vê o saldo sempre que quiser."
+        titulo: "Sua reserva em um espaço protegido.",
+        texto: "O Cofre Delas é um espaço separado da sua conta digital, destinado à sua reserva. Os valores guardados entram na hora e podem ser consultados a qualquer momento."
     },
     {
-        titulo: "Resgates grandes esperam 24 horas.",
-        texto: "Resgates de até metade do Cofre caem na sua conta na hora. Se você tirar mais da metade de uma vez, o valor fica reservado e cai em 24 horas."
-    },
-    {
-        titulo: "Tempo para perceber um golpe.",
-        texto: "Golpistas criam urgência: ligam dizendo que é do banco, que é uma emergência. Com a espera, dá tempo de conversar com alguém de confiança e cancelar o resgate."
+        titulo: "Resgates acima da metade têm prazo de 24 horas.",
+        texto: "Resgates de até metade do saldo do Cofre são concluídos na hora. Valores acima disso ficam reservados e são liberados em 24 horas. Nesse período, você pode cancelar a operação, o que protege a sua reserva contra golpes que exploram a pressa."
     }
 ];
 
@@ -138,17 +134,39 @@ async function carregar() {
 
         document.getElementById("saldo-cofre").textContent = moeda(contas.cofre.saldo);
         document.getElementById("saldo-corrente").textContent = contas.corrente
-            ? `Disponível na conta: ${moeda(contas.corrente.saldo)}`
+            ? `Saldo disponível na conta digital: ${moeda(contas.corrente.saldo)}`
             : avisoSemConta("CORRENTE");
 
         const extrato = await Api.extrato(contas.cofre.id);
         resgateAgendado = extrato.find(t => t.tipo === "RESGATAR_COFRE" && t.status === "AGENDADA") || null;
         renderizarAgendado();
+        renderizarResumoMes(extrato);
         renderizarMovimentacoes(document.getElementById("lista-movimentacoes"), extrato, contas.cofre);
         atualizarPrevisao();
     } catch (erro) {
         mostrarAviso(avisoPagina, erro.message);
     }
+}
+
+// Quanto entrou e saiu do Cofre no mês atual (com base nas últimas movimentações)
+function renderizarResumoMes(extrato) {
+    const hoje = new Date();
+    const doMes = extrato.filter(t => {
+        const data = new Date(t.dataHora);
+        return t.status === "CONCLUIDA" && data.getMonth() === hoje.getMonth() && data.getFullYear() === hoje.getFullYear();
+    });
+    const soma = tipo => doMes.filter(t => t.tipo === tipo).reduce((total, t) => total + Number(t.valor), 0);
+    const mes = hoje.toLocaleDateString("pt-BR", { month: "long" });
+
+    document.getElementById("resumo-mes").innerHTML = `
+        <div>
+            <span class="texto-secundario">Guardado em ${mes}</span>
+            <strong class="valor-medio entrada">${moeda(soma("GUARDAR_COFRE"))}</strong>
+        </div>
+        <div>
+            <span class="texto-secundario">Resgatado em ${mes}</span>
+            <strong class="valor-medio">${moeda(soma("RESGATAR_COFRE"))}</strong>
+        </div>`;
 }
 
 function renderizarAgendado() {
