@@ -3,7 +3,7 @@
 // Todas as páginas usam estas funções; nenhuma chama fetch direto.
 // =========================================================
 
-const API_URL = "http://localhost:8080";
+const API_URL = "https://conta-com-elas-1.onrender.com";
 const CHAVE_TOKEN = "token";
 
 class ErroApi extends Error {
