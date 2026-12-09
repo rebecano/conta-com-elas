@@ -54,3 +54,15 @@ Exemplo de entrada:
 ```
 
 O Java envia os dados brutos; a API calcula o `prop_saldo`, faz o one-hot e organiza as 27 colunas na ordem do treino.
+
+## Testes
+
+Os testes ficam em `tests` e rodam também no GitHub Actions a cada push.
+
+```powershell
+cd ml
+pip install pytest httpx
+python -m pytest -v
+```
+
+Eles conferem que o modelo carrega, que os padrões do Projeto 3 continuam sendo reconhecidos (esvaziamento da poupança e excesso de operações em 24 horas), os limiares de decisão (0,3 e 0,5), o cálculo da `prop_saldo` e a recusa de entradas inválidas.
