@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3F4AA0">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap">
+    <link rel="stylesheet" href="css/estilo.css">
+    <title>Entrar | Conta com Elas</title>
+</head>
+<body>
+    <a class="pular-conteudo" href="#principal">Pular para o conteúdo</a>
+
+    <main id="principal" class="entrada-pagina" tabindex="-1">
+        <section class="entrada-marca fundo-indigo" aria-labelledby="titulo-marca">
+            <svg class="marca-grande" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <path d="M44.7 19.3 A18 18 0 1 0 44.7 44.7" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="10"/>
+                <circle cx="46" cy="32" r="5.5" fill="#FFE34F"/>
+            </svg>
+            <img class="logo-branca" src="img/logo-branca.svg" alt="Conta com Elas">
+            <div class="cabecalho-pagina">
+                <h1 id="titulo-marca">Seu dinheiro, protegido<span class="ponto">.</span></h1>
+                <p>A conta digital feita por elas, para todo mundo poder contar.</p>
+            </div>
+        </section>
+
+        <section class="entrada-form" aria-label="Acesso à conta">
+            <div class="caixa-entrada">
+                <h2>Que bom ter você aqui<span class="ponto">.</span></h2>
+                <div class="abas" role="tablist" aria-label="Entrar ou criar conta">
+                    <button type="button" class="aba" role="tab" id="aba-entrar" aria-controls="painel-entrar" aria-selected="true">Entrar</button>
+                    <button type="button" class="aba" role="tab" id="aba-criar" aria-controls="painel-criar" aria-selected="false" tabindex="-1">Criar conta</button>
+                </div>
+                <div id="painel-entrar" role="tabpanel" aria-labelledby="aba-entrar">
+                    <form id="form-entrar" novalidate>
+                        <div class="campo">
+                            <label for="entrar-email">E-mail</label>
+                            <input id="entrar-email" name="email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="campo">
+                            <label for="entrar-senha">Senha</label>
+                            <input id="entrar-senha" name="senha" type="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="aviso" id="aviso-entrar" role="alert"></div>
+                        <button type="submit" class="botao">Entrar</button>
+                    </form>
+                </div>
+
+                <div class="escondido" id="painel-criar" role="tabpanel" aria-labelledby="aba-criar">
+                    <form id="form-criar" novalidate>
+                        <div class="campo">
+                            <label for="criar-nome">Nome completo</label>
+                            <input id="criar-nome" name="nome" type="text" autocomplete="name" required>
+                        </div>
+                        <div class="campo">
+                            <label for="criar-cpf">CPF</label>
+                            <input id="criar-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off"
+                                   maxlength="14" aria-describedby="dica-cpf" required>
+                            <span class="dica" id="dica-cpf">Só os 11 números.</span>
+                        </div>
+                        <div class="campo">
+                            <label for="criar-nascimento">Data de nascimento</label>
+                            <input id="criar-nascimento" name="dataNascimento" type="date" autocomplete="bday"
+                                   aria-describedby="dica-nascimento" required>
+                            <span class="dica" id="dica-nascimento">É preciso ter 18 anos ou mais.</span>
+                        </div>
+                        <div class="campo">
+                            <label for="criar-email">E-mail</label>
+                            <input id="criar-email" name="email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="campo">
+                            <label for="criar-senha">Senha</label>
+                            <input id="criar-senha" name="senha" type="password" autocomplete="new-password"
+                                   minlength="6" aria-describedby="dica-senha" required>
+                            <span class="dica" id="dica-senha">Pelo menos 6 caracteres.</span>
+                        </div>
+                        <div class="aviso" id="aviso-criar" role="alert"></div>
+                        <button type="submit" class="botao">Criar minha conta</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/index.js"></script>
+    <!-- VLibras: tradução do conteúdo para a Língua Brasileira de Sinais (governo federal) -->
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>if (window.VLibras) new window.VLibras.Widget("https://vlibras.gov.br/app");</script>
+</body>
+</html>
