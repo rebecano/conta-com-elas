@@ -19,6 +19,8 @@
     --nevoa: #F4F5F9;
     --borda: #E8EAF0;
     --branco: #FFFFFF;
+    --fundo: #F3F4FA;
+    --cinza-botao: #E8EAF3;
 
     --sucesso: #15803D;
     --sucesso-fundo: #DCFCE7;
@@ -43,7 +45,7 @@ body {
     margin: 0;
     font-family: var(--fonte-texto);
     color: var(--tinta);
-    background: var(--branco);
+    background: var(--fundo);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
 }
@@ -123,7 +125,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     justify-content: space-between;
     gap: 12px;
     padding: 14px 20px;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(243, 244, 250, 0.92);
     backdrop-filter: blur(10px);
 }
 
@@ -276,33 +278,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     gap: 28px;
 }
 
-.destaque::after {
-    content: "";
-    position: absolute;
-    right: -70px;
-    bottom: -90px;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    border: 38px solid rgba(255, 255, 255, 0.07);
-    border-right-color: transparent;
-    transform: rotate(-45deg);
-    pointer-events: none;
-}
-
-.destaque::before {
-    content: "";
-    position: absolute;
-    right: 44px;
-    bottom: 34px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--amarelo);
-    pointer-events: none;
-}
-
-.destaque > * { position: relative; z-index: 1; }
+.destaque > *:not(.hero-desenho) { position: relative; z-index: 1; }
 
 /* ---------- Atalhos ---------- */
 
@@ -629,7 +605,6 @@ fieldset.grupo legend { padding: 0; margin-bottom: 8px; }
 .balao { max-width: 85%; padding: 12px 18px; border-radius: 22px; white-space: pre-wrap; word-wrap: break-word; }
 .balao-assistente { align-self: flex-start; background: var(--nevoa); border-bottom-left-radius: 6px; }
 .balao-cliente { align-self: flex-end; background: var(--indigo); color: var(--branco); border-bottom-right-radius: 6px; }
-.balao-digitando { color: var(--cinza); font-style: italic; }
 
 .chat-envio {
     position: sticky;
@@ -862,3 +837,186 @@ a.botao-icone { text-decoration: none; }
 .consentimento input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; accent-color: var(--indigo); }
 
 .lista-passos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--cinza); }
+
+
+/* =========================================================
+   Fundo com cor: superfícies brancas por cima do fundo lilás-claro
+   ========================================================= */
+
+.bloco:not(.fundo-indigo):not(.fundo-agua) { background: var(--branco); border: 1px solid var(--borda); }
+
+.campo input,
+.campo select,
+.chat-envio textarea { background: var(--branco); border-color: var(--borda); }
+
+.abas { background: var(--cinza-botao); }
+.opcao label { background: var(--branco); border-color: var(--borda); }
+.botao-secundario { background: var(--cinza-botao); border-color: var(--cinza-botao); }
+.botao-secundario:hover { background: var(--borda); border-color: var(--borda); }
+.atalho .icone, .botao-icone, .item-icone { background: var(--branco); }
+.atalho .icone { box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06); }
+.balao-assistente { background: var(--branco); border: 1px solid var(--borda); }
+.consentimento { background: var(--fundo); }
+.entrada-form { background: var(--branco); }
+.menu a:hover, .menu-rodape button:hover, .menu-rodape a:hover { background: var(--fundo); }
+
+/* Janela da câmera centralizada */
+.dialogo-camera { text-align: center; align-items: center; }
+.dialogo-camera .camera { max-width: 360px; }
+.dialogo-camera .linha-botoes { max-width: 360px; }
+.camera-status:empty { display: none; }
+
+
+/* =========================================================
+   Movimentações por tipo e por dia
+   ========================================================= */
+
+.lista-dia {
+    padding: 18px 0 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cinza);
+}
+.lista-dia:first-child { padding-top: 0; }
+.lista-dia + .item { border-top: none; }
+
+.item-icone.icone-saida { background: var(--indigo-suave); color: var(--indigo); }
+.item-icone.icone-cofre { background: var(--agua-suave); color: #1F6F6B; }
+.item-icone.icone-alerta { background: var(--alerta-fundo); color: var(--alerta); }
+.item-icone.icone-perigo { background: var(--perigo-fundo); color: var(--perigo); }
+.item-icone.entrada-icone { background: var(--sucesso-fundo); color: var(--sucesso); }
+
+/* =========================================================
+   Dica de segurança
+   ========================================================= */
+
+.dica-seguranca { flex-direction: row; align-items: flex-start; gap: 16px; }
+.dica-icone {
+    flex: none;
+    width: 44px; height: 44px;
+    display: grid; place-items: center;
+    border-radius: 14px;
+    background: var(--amarelo);
+    color: var(--indigo-profundo);
+}
+.dica-icone svg { width: 22px; height: 22px; }
+.dica-texto { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.dica-texto h2 { margin: 0; }
+.dica-texto p { margin: 0; font-size: 1rem; line-height: 1.5; }
+.dica-seguranca .link-discreto { padding: 0; margin-top: 2px; align-self: flex-start; width: auto; text-align: left; }
+
+/* =========================================================
+   Tela inicial em duas colunas no computador
+   ========================================================= */
+
+.inicio-grade, .inicio-grade .coluna { display: flex; flex-direction: column; gap: 28px; }
+
+@media (min-width: 1100px) {
+    .conteudo.conteudo-largo { max-width: 1180px; }
+    .inicio-grade {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+    }
+}
+
+/* =========================================================
+   Resumo do mês do Cofre
+   ========================================================= */
+
+.resumo-mes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.resumo-mes div { display: flex; flex-direction: column; gap: 4px; }
+.resumo-mes .valor-medio { font-size: 1.35rem; }
+
+
+/* =========================================================
+   Balão flutuante da Lia
+   ========================================================= */
+
+.botao-lia {
+    position: fixed;
+    right: 18px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 58px;
+    height: 58px;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--indigo);
+    color: var(--branco);
+    text-decoration: none;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(35, 42, 102, 0.28);
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.botao-lia::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--amarelo);
+    border: 2px solid var(--indigo);
+}
+.botao-lia svg { width: 26px; height: 26px; flex: none; }
+.botao-lia:hover { background: var(--indigo-escuro); transform: translateY(-2px); }
+.botao-lia:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 3px; }
+.botao-lia-texto { display: none; }
+
+@media (min-width: 900px) {
+    .botao-lia { right: 28px; bottom: 28px; width: auto; padding: 0 22px 0 18px; }
+    .botao-lia-texto { display: inline; }
+    .botao-lia::after { top: 4px; right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .botao-lia { transition: none; } }
+
+/* Espaço no fim da página para o balão não cobrir o último botão */
+body:has(.botao-lia) .conteudo { padding-bottom: 170px; }
+@media (min-width: 900px) { body:has(.botao-lia) .conteudo { padding-bottom: 120px; } }
+
+
+/* =========================================================
+   Rosto da Lia
+   ========================================================= */
+
+.linha-lia { display: flex; align-items: flex-end; gap: 10px; max-width: 92%; }
+.linha-lia .balao { max-width: 100%; }
+.linha-lia-avatar { flex: none; width: 34px; height: 34px; }
+.avatar-lia { width: 34px; height: 34px; display: block; }
+
+.balao-digitando { display: flex; align-items: center; gap: 5px; min-height: 46px; }
+.balao-digitando span:not(.so-leitor) {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cinza-claro);
+    animation: lia-digitando 1.2s infinite ease-in-out;
+}
+.balao-digitando span:nth-child(2) { animation-delay: 0.15s; }
+.balao-digitando span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes lia-digitando {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .balao-digitando span:not(.so-leitor) { animation: none; } }
+
+.botao-lia-rosto { width: 30px; height: 30px; flex: none; }
+@media (min-width: 900px) { .botao-lia-rosto { width: 26px; height: 26px; } }
+
+/* Atalhos ocupando a largura do cartão de saldo no computador */
+@media (min-width: 900px) {
+    .atalhos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; overflow: visible; }
+    .atalho { width: auto; }
+}
+
+/* Celular: mesmo enquadramento do computador (C grande escondido no canto, moeda cortada na borda) */
+@media (max-width: 899px) {
+    .hero-desenho { width: 230px; height: 230px; right: -50px; bottom: -85px; }
+}
