@@ -1020,3 +1020,10 @@ body:has(.botao-lia) .conteudo { padding-bottom: 170px; }
 @media (max-width: 899px) {
     .hero-desenho { width: 230px; height: 230px; right: -50px; bottom: -85px; }
 }
+
+/* Respostas da Lia em parágrafos e listas, em vez de Markdown cru */
+.balao-assistente { white-space: normal; }
+.balao-assistente p { margin: 0 0 8px; }
+.balao-assistente p:last-child { margin-bottom: 0; }
+.lia-lista { margin: 4px 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.lia-lista:last-child { margin-bottom: 0; }

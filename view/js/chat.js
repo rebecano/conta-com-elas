@@ -14,7 +14,11 @@ document.querySelectorAll("[data-avatar-lia]").forEach(el => el.innerHTML = Avat
 function adicionarBalao(texto, autora) {
     const balao = document.createElement("div");
     balao.className = `balao balao-${autora}`;
-    balao.textContent = texto;   // textContent: nunca interpretar HTML vindo do modelo
+    if (autora === "assistente") {
+        balao.appendChild(formatarResposta(texto));
+    } else {
+        balao.textContent = texto;
+    }
 
     let elemento = balao;
     if (autora === "assistente") {
@@ -26,6 +30,72 @@ function adicionarBalao(texto, autora) {
     chat.appendChild(elemento);
     rolarParaMensagem(elemento);
     return elemento;
+}
+
+// ---------- Formatação das respostas da Lia ----------
+// O modelo às vezes responde em Markdown (tabelas, listas, **negrito**). Aqui o texto vira
+// parágrafos e listas simples. Tudo é montado com textContent: nenhum HTML vindo do modelo
+// é interpretado.
+
+const ehLinhaDeTabela = linha => /^\s*\|.*\|\s*$/.test(linha);
+const ehSeparadorDeTabela = linha => /^\s*\|?[\s:|-]+\|?\s*$/.test(linha) && linha.includes("-");
+const itemDeLista = linha => linha.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+
+// Texto com **negrito** vira nós de texto e <strong>, sem innerHTML
+function textoComNegrito(texto) {
+    const fragmento = document.createDocumentFragment();
+    texto.replace(/^#+\s*/, "").split(/(\*\*[^*]+\*\*)/).forEach(parte => {
+        if (!parte) return;
+        if (parte.startsWith("**") && parte.endsWith("**")) {
+            const forte = document.createElement("strong");
+            forte.textContent = parte.slice(2, -2);
+            fragmento.appendChild(forte);
+        } else {
+            fragmento.appendChild(document.createTextNode(parte.replace(/\*\*/g, "")));
+        }
+    });
+    return fragmento;
+}
+
+function formatarResposta(texto) {
+    const fragmento = document.createDocumentFragment();
+    let lista = null;
+    let cabecalho = null;
+
+    const fecharLista = () => { lista = null; cabecalho = null; };
+    const novoItem = conteudo => {
+        if (!lista) {
+            lista = document.createElement("ul");
+            lista.className = "lia-lista";
+            fragmento.appendChild(lista);
+        }
+        const item = document.createElement("li");
+        item.appendChild(conteudo);
+        lista.appendChild(item);
+    };
+
+    texto.split("\n").forEach(linha => {
+        if (ehLinhaDeTabela(linha)) {
+            if (ehSeparadorDeTabela(linha)) return;
+            const celulas = linha.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+            // A primeira linha da tabela é o cabeçalho: não vira item, só ajuda a montar os itens
+            if (!cabecalho) { cabecalho = celulas; return; }
+            // Coluna "Valor (R$)": o número vira "R$ 200,00"
+            const valores = celulas.map((c, i) =>
+                /R\$/.test(cabecalho[i] || "") && c && !c.includes("R$") ? `R$ ${c}` : c);
+            novoItem(textoComNegrito(valores.filter(Boolean).join(" · ")));
+            return;
+        }
+        const item = itemDeLista(linha);
+        if (item) { novoItem(textoComNegrito(item[1])); return; }
+
+        fecharLista();
+        if (!linha.trim()) return;
+        const paragrafo = document.createElement("p");
+        paragrafo.appendChild(textoComNegrito(linha.trim()));
+        fragmento.appendChild(paragrafo);
+    });
+    return fragmento;
 }
 
 // "Lia está digitando": três pontinhos animados (o texto fica para leitores de tela)
